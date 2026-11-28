@@ -6,6 +6,7 @@ import { fetchWithAuth } from '../../lib/fetchWithAuth';
 import { useRouter, Stack, useFocusEffect } from 'expo-router';
 import { useAuth } from '@clerk/expo';
 import { COLORS, FONTS } from '@/constants/theme';
+import { HeaderTitle } from '@/components/HeaderOptions';
 
 const formatTime = (value?: string | null) => {
   if (!value) return '';
@@ -120,7 +121,7 @@ export default function NotificationsPage() {
         >
           <ChevronLeft size={20} color="#374151" />
         </TouchableOpacity>
-        <Text style={styles.navHeaderTitle}>Notifications</Text>
+        <HeaderTitle title="Notifications" subtitle="Alerts & Activity Updates" />
         <View style={styles.headerPlaceholder} />
       </View>
 

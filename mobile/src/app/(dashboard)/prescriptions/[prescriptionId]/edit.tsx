@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Plus, X, ArrowLeft, Save, FileText, ChevronLeft } from 'lucide-react-native';
-import { MedicineIcon3D } from '@/components/MedicineIcon3D';
+import { Plus, X, ArrowLeft, Save, FileText, ChevronLeft, Pill } from 'lucide-react-native';
 import { MarkdownText } from '@/components/MarkdownText';
 import { TranslatedText } from '@/components/TranslatedText';
 import { useDoctorPrescription } from '@/hooks/queries/doctorQueries';
@@ -12,6 +11,7 @@ import { useAuth } from '@clerk/expo';
 import { globalShowToast as showToast } from '@/lib/NotificationContext';
 const Toast = { show: (opts: any) => { showToast && showToast(opts.text1, opts.text2, opts.type || 'info'); } };
 import { COLORS, FONTS } from '@/constants/theme';
+import { HeaderTitle } from '@/components/HeaderOptions';
 
 const MEDICINE_SYSTEMS = [
   { key: 'homeopathy', label: 'Homeopathy' },
@@ -107,7 +107,11 @@ export default function EditPrescriptionScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <Stack.Screen options={{ 
-        title: 'Edit Prescription', 
+        headerTitle: () => <HeaderTitle title="Edit Prescription" subtitle="Update Medicines & Instructions" />,
+        headerStyle: {
+          backgroundColor: '#FFFFFF',
+        },
+        headerShadowVisible: false,
         headerLeft: () => (
           <TouchableOpacity
             onPress={() => {
@@ -120,14 +124,16 @@ export default function EditPrescriptionScreen() {
               borderRadius: 18,
               borderWidth: 1,
               borderColor: '#e5e7eb',
+              backgroundColor: '#FFFFFF',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 18,
+              marginVertical: 6,
             }}
           >
             <ChevronLeft size={20} color="#374151" />
           </TouchableOpacity>
         ),
+        headerRight: () => <View style={{ width: 36, height: 36 }} />,
       }} />
       <ScrollView contentContainerStyle={styles.content}>
         
@@ -167,7 +173,7 @@ export default function EditPrescriptionScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeaderBetween}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View style={styles.iconBox}><MedicineIcon3D size={22} /></View>
+              <View style={styles.iconBox}><Pill size={20} color="#5C85D9" /></View>
               <Text style={styles.cardTitle}><TranslatedText>Medicines</TranslatedText></Text>
             </View>
             <TouchableOpacity style={styles.addBtn} onPress={addMedicine}>
@@ -266,7 +272,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FAFAFC',
   },
-  content: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 180 },
+  content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 180 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { marginBottom: 24, alignItems: 'flex-start' },
   backBtn: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },

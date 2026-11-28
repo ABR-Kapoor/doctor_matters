@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
                 d.bank_name,
                 d.bank_account_type,
                 d.bank_branch_name,
+                d.is_verified,
                 (
                     (d.payout_method = 'upi' AND d.payout_upi_id IS NOT NULL)
                     OR (d.payout_method = 'bank' AND d.bank_account_number IS NOT NULL AND d.bank_ifsc_code IS NOT NULL)
@@ -71,6 +72,13 @@ export async function POST(request: NextRequest) {
 
         if (!doctor) {
             return NextResponse.json({ error: 'Doctor not found.' }, { status: 404 });
+        }
+
+        if (!doctor.is_verified) {
+            return NextResponse.json(
+                { error: 'Admin verification required. Payouts unlock once your profile is verified by an administrator.' },
+                { status: 403 },
+            );
         }
 
         if (!doctor.payout_ready) {
