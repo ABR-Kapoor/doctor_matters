@@ -9,7 +9,7 @@ import { Slot, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Platform, StatusBar, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StatusBar, Text, View, AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -70,6 +70,17 @@ function RootLayoutNav() {
     if (!isLoaded || !isSignedIn) return;
     void registerPushNotifications(getToken);
     return subscribeToPushTokenChanges(getToken);
+  }, [getToken, isLoaded, isSignedIn]);
+
+  // A doctor can finish provisioning after the first registration attempt, and
+  // push tokens can rotate while the app is killed. Retry on every foreground
+  // so push delivery recovers without a reinstall.
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void registerPushNotifications(getToken);
+    });
+    return () => subscription.remove();
   }, [getToken, isLoaded, isSignedIn]);
 
   useEffect(() => {

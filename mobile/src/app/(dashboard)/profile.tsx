@@ -11,6 +11,7 @@ import { TranslatedText } from '@/components/TranslatedText';
 import { useLanguage } from '@/lib/LanguageContext';
 import { parseClinicGeo, formatClinicGeo, latLngToTile, googleTileUrl, isValidLatitude, isValidLongitude, type ClinicLocation } from '@/lib/clinicGeo';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
+import { registerPushNotifications } from '@/lib/pushNotifications';
 import { 
   useDoctorProfile, 
   useDoctorClinics, 
@@ -440,6 +441,9 @@ export default function DoctorProfileScreen() {
     try {
       const token = await getToken();
       await updateProfileMutation.mutateAsync({ uid, data: formData, token });
+      // The doctor row now exists, so a registration that failed during sign-in
+      // can succeed and enable background/terminated push delivery.
+      await registerPushNotifications(getToken);
       showToast('Profile updated', 'Your doctor profile has been saved.', 'success');
     } catch (error: any) {
       showToast('Update Failed', error.message || 'Failed to update profile', 'error');
