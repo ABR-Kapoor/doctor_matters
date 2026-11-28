@@ -201,6 +201,52 @@ export default function AppointmentsScreen() {
   const profileImage = profile?.user?.profile_image_url || profile?.doctor?.profile_image_url || '';
   const specialization = profile?.doctor?.specialization?.[0] || 'Ayurveda Specialist';
 
+  const getStatusConfig = (status: string) => {
+    switch (String(status || '').toLowerCase()) {
+      case 'confirmed':
+        return {
+          bg: '#EFF6FF',
+          border: '#DBEAFE',
+          text: '#2563EB',
+          dot: '#3B82F6',
+          label: 'Confirmed',
+        };
+      case 'in_progress':
+        return {
+          bg: '#ECFDF5',
+          border: '#A7F3D0',
+          text: '#059669',
+          dot: '#10B981',
+          label: 'In Progress',
+        };
+      case 'completed':
+        return {
+          bg: '#F1F5F9',
+          border: '#E2E8F0',
+          text: '#475569',
+          dot: '#94A3B8',
+          label: 'Completed',
+        };
+      case 'cancelled':
+        return {
+          bg: '#FEF2F2',
+          border: '#FECACA',
+          text: '#DC2626',
+          dot: '#EF4444',
+          label: 'Cancelled',
+        };
+      case 'pending':
+      default:
+        return {
+          bg: '#FFFBEB',
+          border: '#FDE68A',
+          text: '#D97706',
+          dot: '#F59E0B',
+          label: 'Pending',
+        };
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'top']}>
       <ScrollView 
@@ -423,48 +469,67 @@ export default function AppointmentsScreen() {
             );
             const canComplete = isOnlineMode && apt.status === 'in_progress' && hasEndedCall;
 
+            const statusConfig = getStatusConfig(apt.status);
+
             return (
               <View key={aptKey(apt, index)} style={styles.card}>
                 {/* Patient Info Row */}
                 <View style={styles.patientInfoRow}>
                   <View style={styles.avatar}>
                     {aptPatientImage(apt) ? (
-                      <Image source={{uri: aptPatientImage(apt)}} style={{width: 44, height: 44, borderRadius: 22}} />
+                      <Image source={{ uri: aptPatientImage(apt) }} style={styles.avatarImage} />
                     ) : (
-                      <User size={24} color={COLORS.primary} />
+                      <User size={22} color={COLORS.primary} />
                     )}
                   </View>
                   <View style={styles.cardInfo}>
-                    <NameText name={aptPatientName(apt)} fallback="Patient" style={{fontSize: 19.5, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text}} />
-                    <Text style={styles.timeText}>{aptDate(apt)} • {aptTime(apt)}</Text>
+                    <NameText name={aptPatientName(apt)} fallback="Patient" style={styles.patientName} />
+                    <View style={styles.metaRow}>
+                      <Text style={styles.timeText}>{aptDate(apt)} • {aptTime(apt)}</Text>
+                      <View style={[styles.modePill, isOnlineMode ? styles.onlineModePill : styles.offlineModePill]}>
+                        {isOnlineMode ? (
+                          <Video size={10} color="#2563EB" style={{ marginRight: 3 }} />
+                        ) : (
+                          <MapPin size={10} color="#059669" style={{ marginRight: 3 }} />
+                        )}
+                        <Text style={[styles.modePillText, { color: isOnlineMode ? '#2563EB' : '#059669' }]}>
+                          <TranslatedText>{isOnlineMode ? 'Video' : 'In-Clinic'}</TranslatedText>
+                        </Text>
+                      </View>
+                    </View>
                   </View>
-                  <View style={[styles.statusBadge, apt.status === 'in_progress' ? {backgroundColor: COLORS.completeBtnBg} : {}]}>
-                    {apt.status === 'in_progress' && <View style={{width: 5, height: 5, borderRadius: 2.5, backgroundColor: COLORS.completeBtnText, marginRight: 4}} />}
-                    <Text style={[styles.statusText, apt.status === 'in_progress' ? {color: COLORS.completeBtnText} : {}]}>
-                      <TranslatedText>{String(apt.status || 'pending')}</TranslatedText>
+                  <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg, borderColor: statusConfig.border }]}>
+                    <View style={[styles.statusDot, { backgroundColor: statusConfig.dot }]} />
+                    <Text style={[styles.statusText, { color: statusConfig.text }]}>
+                      <TranslatedText>{statusConfig.label}</TranslatedText>
                     </Text>
                   </View>
                 </View>
 
-                {/* Complaint Row */}
+                {/* Complaint Box */}
                 {aptComplaint(apt) ? (
                   <View style={styles.complaintBox}>
-                    <View style={styles.complaintIconContainer}>
-                      <FileText size={14} color={COLORS.text} />
+                    <View style={styles.complaintHeader}>
+                      <View style={styles.complaintIconContainer}>
+                        <FileText size={12} color={COLORS.primary} />
+                      </View>
+                      <Text style={styles.complaintLabel}>
+                        <TranslatedText>PATIENT'S COMPLAINT</TranslatedText>
+                      </Text>
                     </View>
-                    <View style={{flex: 1}}>
-                      <Text style={styles.complaintLabel}><TranslatedText>PATIENT'S COMPLAINT</TranslatedText></Text>
-                      <MarkdownText style={styles.complaintText}>{String(Array.isArray(aptComplaint(apt)) ? aptComplaint(apt).join(', ') : aptComplaint(apt))}</MarkdownText>
-                    </View>
+                    <MarkdownText style={styles.complaintText}>
+                      {String(Array.isArray(aptComplaint(apt)) ? aptComplaint(apt).join(', ') : aptComplaint(apt))}
+                    </MarkdownText>
                   </View>
                 ) : null}
 
-                {/* Primary Action Row */}
+                {/* Primary Action Button */}
                 {hasVideo && (
                   <TouchableOpacity 
                     style={[styles.mainActionBtn, startingAid === String(apt.aid ?? apt.id ?? apt._id) && { opacity: 0.7 }]}
                     disabled={Boolean(startingAid)}
                     onPress={() => { void handleStartCall(String(apt.aid ?? apt.id ?? apt._id ?? ''), String(apt.pid ?? apt.patient_id ?? apt.patientId ?? '')); }}
+                    activeOpacity={0.8}
                   >
                     <View style={styles.mainActionIconBg}>
                       {startingAid === String(apt.aid ?? apt.id ?? apt._id) ? (
@@ -491,9 +556,10 @@ export default function AppointmentsScreen() {
                       { aid: apt.aid ?? apt.id ?? apt._id, status: 'completed', uid: uid || '', token: getToken },
                       { onSuccess: () => setActiveTab('completed') }
                     )}
+                    activeOpacity={0.8}
                   >
                     <View style={styles.mainActionIconBg}>
-                      <Check size={20} color={COLORS.white} />
+                      <Check size={20} color={COLORS.white} strokeWidth={2.5} />
                     </View>
                     <View style={styles.mainActionTextContainer}>
                       <Text style={styles.mainActionTitle}>
@@ -516,9 +582,10 @@ export default function AppointmentsScreen() {
                       { aid: apt.aid ?? apt.id ?? apt._id, status: 'confirmed', uid: uid || '', token: getToken },
                       { onSuccess: () => setActiveTab('confirmed') }
                     )}
+                    activeOpacity={0.8}
                   >
                     <View style={styles.mainActionIconBg}>
-                      <Check size={20} color={COLORS.white} />
+                      <Check size={20} color={COLORS.white} strokeWidth={2.5} />
                     </View>
                     <View style={styles.mainActionTextContainer}>
                       <Text style={styles.mainActionTitle}><TranslatedText>Confirm Appointment</TranslatedText></Text>
@@ -528,14 +595,15 @@ export default function AppointmentsScreen() {
                   </TouchableOpacity>
                 )}
 
-                {/* Quick Actions Grid */}
+                {/* Quick Actions */}
                 {(canChat || canSwitchMode || canPrescribe || hasMap || canCancel) && (
-                  <View style={{marginTop: 16}}>
+                  <View style={styles.quickActionsContainer}>
                     <Text style={styles.quickActionsLabel}><TranslatedText>QUICK ACTIONS</TranslatedText></Text>
-                    <View style={styles.quickActionsGrid}>
+                    <View style={styles.quickActionsRow}>
                       {canChat && (
                         <TouchableOpacity
-                          style={[styles.quickActionBox, { width: 'auto', paddingVertical: 7, marginVertical: 3, paddingHorizontal: 12, marginRight: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#EDF7E3', borderWidth: 1, borderColor: '#C6E8D2', borderRadius: 10, position: 'relative' }]}
+                          style={styles.chatActionBtn}
+                          activeOpacity={0.7}
                           onPress={() => router.push({ 
                             pathname: '/chat/[aid]', 
                             params: { 
@@ -547,35 +615,28 @@ export default function AppointmentsScreen() {
                             } 
                           })}
                         >
-                          <MessageSquare size={15} color="#048256" style={{ marginRight: 5 }} />
-                          <Text style={[styles.quickActionTitle, { color: '#048256', fontSize: 13, fontWeight: '700' }]}>
+                          <MessageSquare size={14} color="#15803D" />
+                          <Text style={styles.chatActionText}>
                             <TranslatedText>Chat</TranslatedText>
                           </Text>
                           {Number(apt.unread_messages_count || apt.unreadMessagesCount || 0) > 0 && (
-                            <View style={{
-                              marginLeft: 5,
-                              backgroundColor: '#EF4444',
-                              borderRadius: 10,
-                              minWidth: 18,
-                              height: 18,
-                              paddingHorizontal: 4,
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}>
-                              <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '700' }}>
+                            <View style={styles.unreadBadge}>
+                              <Text style={styles.unreadBadgeText}>
                                 {(apt.unread_messages_count || apt.unreadMessagesCount) > 99 ? '99+' : (apt.unread_messages_count || apt.unreadMessagesCount)}
                               </Text>
                             </View>
                           )}
                         </TouchableOpacity>
                       )}
+
                       {canSwitchMode && (
                         <TouchableOpacity 
-                          style={[styles.quickActionBox, { width: 'auto', paddingVertical: 7, marginVertical: 3, paddingHorizontal: 12, marginRight: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#5c85d9', borderRadius: 10 }]} 
+                          style={styles.switchModeActionBtn} 
+                          activeOpacity={0.7}
                           onPress={() => changeMode.mutate({ aid: apt.aid ?? apt.id ?? apt._id, mode: apt.mode === 'online' ? 'offline' : 'online', uid: uid || '', token: getToken })}
                         >
-                          <RefreshCw size={15} color="#FFFFFF" style={{ marginRight: 5 }} />
-                          <Text style={[styles.quickActionTitle, { color: '#FFFFFF', fontSize: 13, fontWeight: '700' }]}>
+                          <RefreshCw size={14} color="#3B66C4" />
+                          <Text style={styles.switchModeActionText}>
                             <TranslatedText>Switch Mode</TranslatedText>
                           </Text>
                         </TouchableOpacity>
@@ -583,22 +644,47 @@ export default function AppointmentsScreen() {
 
                       {canPrescribe && (
                         <TouchableOpacity 
-                          style={[styles.quickActionBox, { width: 'auto', paddingVertical: 7, marginVertical: 3, paddingHorizontal: 12, marginRight: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3E8FF', borderRadius: 10 }]} 
+                          style={styles.prescribeActionBtn} 
+                          activeOpacity={0.7}
                           onPress={() => router.push({ pathname: '/prescriptions/new', params: { pid: apt.pid ?? apt.patient_id ?? apt.patientId, aid: apt.aid ?? apt.id ?? apt._id, ...(apt.status === 'in_progress' ? { ai: '1' } : {}) } })}
                         >
-                          <FileText size={15} color={COLORS.text} style={{ marginRight: 5 }} />
-                          <Text style={[styles.quickActionTitle, { fontSize: 13, fontWeight: '700' }]}>
-                            <TranslatedText>Create Prescription</TranslatedText>
+                          <FileText size={14} color="#7E22CE" />
+                          <Text style={styles.prescribeActionText}>
+                            <TranslatedText>Prescription</TranslatedText>
                           </Text>
                         </TouchableOpacity>
                       )}
 
-                      {canCancel && (<TouchableOpacity style={[styles.quickActionBox, { width: 'auto', paddingVertical: 7, marginVertical: 3, paddingHorizontal: 12, marginRight: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEE2E2', borderRadius: 10 }]} onPress={() => updateStatus.mutate({ aid: apt.aid ?? apt.id ?? apt._id, status: 'cancelled', uid: uid || '', token: getToken }, { onSuccess: () => setActiveTab('cancelled') })}><X size={15} color={COLORS.text} style={{marginRight: 5}} /><Text style={[styles.quickActionTitle, { fontSize: 13, fontWeight: '700' }]}><TranslatedText>Cancel</TranslatedText></Text></TouchableOpacity>)}
+                      {hasMap && (
+                        <TouchableOpacity 
+                          style={styles.mapActionBtn} 
+                          activeOpacity={0.7}
+                          onPress={openClinicMap}
+                        >
+                          <MapPin size={14} color="#B45309" />
+                          <Text style={styles.mapActionText}>
+                            <TranslatedText>Directions</TranslatedText>
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+
+                      {canCancel && (
+                        <TouchableOpacity 
+                          style={styles.cancelActionBtn} 
+                          activeOpacity={0.7}
+                          onPress={() => updateStatus.mutate({ aid: apt.aid ?? apt.id ?? apt._id, status: 'cancelled', uid: uid || '', token: getToken }, { onSuccess: () => setActiveTab('cancelled') })}
+                        >
+                          <X size={14} color="#DC2626" />
+                          <Text style={styles.cancelActionText}>
+                            <TranslatedText>Cancel</TranslatedText>
+                          </Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   </View>
                 )}
 
-                {/* Bottom Complete Action - Only shown if video call actually joined/started (online) or visit recorded/in progress (offline) */}
+                {/* Bottom Complete Action */}
                 {canComplete && (
                   <TouchableOpacity
                     style={styles.bottomCompleteBtn}
@@ -607,9 +693,10 @@ export default function AppointmentsScreen() {
                       { aid: apt.aid ?? apt.id ?? apt._id, status: 'completed', uid: uid || '', token: getToken },
                       { onSuccess: () => setActiveTab('completed') }
                     )}
+                    activeOpacity={0.8}
                   >
                     <View style={styles.bottomCompleteIconBg}>
-                      <Check size={18} color="#5c85d9" strokeWidth={3} />
+                      <Check size={18} color="#FFFFFF" strokeWidth={2.5} />
                     </View>
                     <View style={styles.bottomCompleteTextContainer}>
                       <Text style={styles.bottomCompleteTitle}>
@@ -621,7 +708,6 @@ export default function AppointmentsScreen() {
                     </View>
                   </TouchableOpacity>
                 )}
-
               </View>
             );
           })}
@@ -893,102 +979,321 @@ const styles = StyleSheet.create({
   list: {
     gap: 16,
   },
-  card: { backgroundColor: COLORS.white, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 16 },
-  cardHeader: {
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    marginBottom: 16,
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  patientInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+    marginBottom: 14,
   },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: COLORS.badge, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
-  cardInfo: {
-    flex: 1,
-  },
-  timeText: {
-    fontSize: 13.5,
-    color: COLORS.gray,
-    fontFamily: FONTS.medium, fontWeight: '500',
-    marginTop: 4,
-  },
-  statusBadge: {
-    backgroundColor: COLORS.badge,
-    height: 22,
-    paddingHorizontal: 8,
-    borderRadius: 11,
-    flexDirection: 'row',
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#EEF3FB',
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    overflow: 'hidden',
   },
-  statusText: {
-    fontSize: 10,
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  cardInfo: {
+    flex: 1,
+    marginRight: 8,
+  },
+  patientName: {
+    fontSize: 17,
     fontFamily: FONTS.bold,
     fontWeight: '700',
-    color: COLORS.badgeText,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-    letterSpacing: 0.2,
+    color: '#0F172A',
   },
-  complaintBox: { 
-    backgroundColor: '#F3F5F8', 
-    padding: 13, 
-    borderRadius: 12, 
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E8ECF2',
-  },
-  complaintLabel: { fontSize: 12, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.gray, marginBottom: 4, letterSpacing: 0.5 },
-  complaintText: {
-    fontSize: 15,
-    fontFamily: FONTS.regular, fontWeight: '400',
-    color: COLORS.text,
-    lineHeight: 21,
-  },
-  patientInfoRow: { flexDirection: 'row', alignItems: 'center', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#f1f5f9', marginBottom: 12 },
-  complaintRow: {
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 3,
+  },
+  timeText: {
+    fontSize: 12.5,
+    color: '#64748B',
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+  },
+  modePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  onlineModePill: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#DBEAFE',
+  },
+  offlineModePill: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+  },
+  modePillText: {
+    fontSize: 10.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
+  statusBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 4.5,
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  statusText: {
+    fontSize: 10.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  complaintBox: {
+    backgroundColor: '#F8FAFC',
+    padding: 12,
+    borderRadius: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#EDF2F7',
+  },
+  complaintHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5,
   },
   complaintIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#EAEFF5',
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    backgroundColor: '#EEF3FB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 6,
+  },
+  complaintLabel: {
+    fontSize: 10.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#64748B',
+    letterSpacing: 0.6,
+  },
+  complaintText: {
+    fontSize: 13.5,
+    fontFamily: FONTS.regular,
+    fontWeight: '400',
+    color: '#1E293B',
+    lineHeight: 19,
+    paddingLeft: 28,
+  },
+  mainActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    marginBottom: 12,
+    shadowColor: COLORS.primary,
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
+  },
+  mainActionIconBg: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.22)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
-  mainActionBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.text, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 16, marginBottom: 12, shadowColor: COLORS.text, shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  mainActionIconBg: { width: 40, height: 40, borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
   mainActionTextContainer: {
     flex: 1,
   },
-  mainActionTitle: { color: COLORS.white, fontFamily: FONTS.serif, fontSize: 16.5, marginBottom: 2, },
-  mainActionSubtitle: { color: 'rgba(255,255,255,0.85)', fontFamily: FONTS.serif, fontSize: 12.5, },
-  quickActionsLabel: { fontSize: 13, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.gray, marginBottom: 8, },
-  quickActionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, },
-  quickActionBox: { width: '48%', flexDirection: 'row', alignItems: 'center', backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, },
-  quickActionIconBg: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  quickActionTextContainer: { flex: 1 },
-  quickActionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
-  quickActionTitle: { fontSize: 14, fontFamily: FONTS.bold, color: COLORS.text },
-  quickActionDesc: { fontSize: 12, color: COLORS.gray, fontFamily: FONTS.regular, lineHeight: 15 },
+  mainActionTitle: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    fontSize: 15.5,
+    marginBottom: 2,
+  },
+  mainActionSubtitle: {
+    color: 'rgba(255,255,255,0.85)',
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+    fontSize: 12,
+  },
+  quickActionsContainer: {
+    marginTop: 2,
+  },
+  quickActionsLabel: {
+    fontSize: 10.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#94A3B8',
+    letterSpacing: 0.8,
+    marginBottom: 8,
+    textTransform: 'uppercase',
+  },
+  quickActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chatActionBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+    gap: 6,
+  },
+  chatActionText: {
+    color: '#15803D',
+    fontSize: 12.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '600',
+  },
+  unreadBadge: {
+    backgroundColor: '#EF4444',
+    borderRadius: 9,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
+  },
+  unreadBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
+  switchModeActionBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EEF3FB',
+    borderWidth: 1,
+    borderColor: '#D4E2F7',
+    gap: 6,
+  },
+  switchModeActionText: {
+    color: '#3B66C4',
+    fontSize: 12.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '600',
+  },
+  prescribeActionBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FAF5FF',
+    borderWidth: 1,
+    borderColor: '#E9D5FF',
+    gap: 6,
+  },
+  prescribeActionText: {
+    color: '#7E22CE',
+    fontSize: 12.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '600',
+  },
+  mapActionBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    gap: 6,
+  },
+  mapActionText: {
+    color: '#B45309',
+    fontSize: 12.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '600',
+  },
+  cancelActionBtn: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    gap: 6,
+  },
+  cancelActionText: {
+    color: '#DC2626',
+    fontSize: 12.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '600',
+  },
   bottomCompleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.completeBtnBg,
-    padding: 10,
+    backgroundColor: '#5C85D9',
+    padding: 12,
     borderRadius: 16,
-    marginTop: 16,
+    marginTop: 12,
+    shadowColor: '#5C85D9',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   bottomCompleteIconBg: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.completeBtnText,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.25)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -997,16 +1302,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomCompleteTitle: {
-    color: COLORS.completeBtnText,
-    fontFamily: FONTS.serif,
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    fontSize: 15,
     marginBottom: 2,
   },
   bottomCompleteSubtitle: {
-    color: COLORS.completeBtnText,
-    opacity: 0.85,
-    fontFamily: FONTS.serif,
-    fontSize: 13.5,
+    color: 'rgba(255,255,255,0.85)',
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+    fontSize: 12,
   },
   actions: {
     flexDirection: 'row',
