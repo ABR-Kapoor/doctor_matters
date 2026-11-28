@@ -343,7 +343,11 @@ export function useDoctorPatientDetails(pid: string | null, token: AuthToken) {
     queryFn: async () => {
       if (!pid) return null;
       const data = await apiGetDoctorPatientDetails(API_BASE_URL, token, pid);
-      return { patient: data.patient, appointments: data.appointments || [] };
+      return {
+        patient: data.patient,
+        appointments: data.appointments || [],
+        prescriptions: data.prescriptions || [],
+      };
     },
     enabled: !!pid && !!token,
   });

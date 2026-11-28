@@ -13,7 +13,6 @@ import { useAuth } from '@clerk/expo';
 import { useNotification } from '@/lib/NotificationContext';
 import Toast from 'react-native-toast-message';
 import { COLORS, FONTS } from '@/constants/theme';
-import { MedicineIcon3D } from '@/components/MedicineIcon3D';
 
 const MEDICINE_SYSTEMS = [
   { key: 'homeopathy', label: 'Homeopathy' },
@@ -200,16 +199,18 @@ export default function NewPrescriptionScreen() {
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" animated />
       <Stack.Screen options={{ 
-        title: 'New Prescription',
         headerTitle: () => <HeaderTitle title="New Prescription" subtitle="Create Rx & Treatment Plan" />,
+        headerStyle: { backgroundColor: '#FFFFFF' },
+        headerShadowVisible: false,
         headerLeft: () => (
           <TouchableOpacity 
-            style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginVertical: 6 }} 
+            style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginVertical: 6 }} 
             onPress={() => router.back()}
           >
             <ChevronLeft size={20} color="#374151" />
           </TouchableOpacity>
-        ) 
+        ),
+        headerRight: () => <View style={{ width: 36, height: 36 }} />
       }} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {!pid && (
@@ -334,7 +335,7 @@ export default function NewPrescriptionScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeaderBetween}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}>
-              <View style={styles.iconBox}><MedicineIcon3D size={22} /></View>
+              <View style={styles.iconBox}><Pill size={20} color="#5C85D9" /></View>
               <View style={styles.cardHeaderTextContainer}>
                 <Text style={styles.cardTitle}><TranslatedText>Medicines & Dosage</TranslatedText></Text>
                 <Text style={styles.cardSubtitle}>{medicines.length} medicine{medicines.length > 1 ? 's' : ''} prescribed</Text>
@@ -356,7 +357,7 @@ export default function NewPrescriptionScreen() {
             <View key={index} style={styles.medicineBox}>
               <View style={styles.medicineHeader}>
                 <View style={styles.medicineNumBadge}>
-                  <MedicineIcon3D size={16} />
+                  <Pill size={16} color="#5C85D9" />
                 </View>
                 {medicines.length > 1 && (
                   <TouchableOpacity style={styles.removeBtn} onPress={() => removeMedicine(index)} activeOpacity={0.7}>
@@ -547,7 +548,7 @@ const styles = StyleSheet.create({
   },
   content: { 
     paddingHorizontal: 16, 
-    paddingTop: 16, 
+    paddingTop: 12, 
     paddingBottom: 140 
   },
   card: { 

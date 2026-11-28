@@ -18,7 +18,7 @@ import { useCall } from '@/components/CallProvider';
 export default function AppointmentsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const navBarHeight = 74 + Math.max(insets.bottom, 14);
+  const navBarHeight = 96 + Math.max(insets.bottom, 16);
   const [refreshing, setRefreshing] = useState(false);
   const { focusAid } = useLocalSearchParams<{ focusAid?: string }>();
   const [activeTab, setActiveTab] = useState('pending');
@@ -363,48 +363,78 @@ export default function AppointmentsScreen() {
           </View>
           
           <View style={styles.quickLinksGrid}>
+            {/* 1. Today's Visits */}
             <TouchableOpacity 
-              style={[styles.quickLinkBox, { backgroundColor: '#DCFCE7' }]} 
+              style={styles.quickLinkCard} 
               onPress={() => setActiveTab('today')}
+              activeOpacity={0.75}
             >
-              <Calendar size={24} color={COLORS.text} style={styles.qlIcon} />
-              <Text style={styles.qlTitle}>Today's{'\n'}Visits</Text>
-              <View style={styles.qlCountBadge}>
-                <Text style={styles.qlCount}>{aptsData.today.length}</Text>
+              <View style={styles.qlHeaderRow}>
+                <View style={styles.qlIconBox}>
+                  <Calendar size={18} color="#5C85D9" />
+                </View>
+                <View style={styles.qlBadgePill}>
+                  <Text style={styles.qlBadgeText}>{aptsData.today.length}</Text>
+                </View>
               </View>
+              <Text style={styles.qlCardTitle}><TranslatedText>Today's Visits</TranslatedText></Text>
+              <Text style={styles.qlCardSubtitle}><TranslatedText>Appointments queue</TranslatedText></Text>
             </TouchableOpacity>
             
+            {/* 2. Patients Directory */}
             <TouchableOpacity 
-              style={[styles.quickLinkBox, { backgroundColor: '#E0F2FE' }]} 
+              style={styles.quickLinkCard} 
               onPress={() => router.push('/patients')}
+              activeOpacity={0.75}
             >
-              <Users size={24} color={COLORS.text} style={styles.qlIcon} />
-              <Text style={styles.qlTitle}>Patients{'\n'}Directory</Text>
-              <View style={styles.qlCountBadge}>
-                <Text style={styles.qlCount}>{aptsData.confirmed.length + aptsData.completed.length}</Text>
+              <View style={styles.qlHeaderRow}>
+                <View style={styles.qlIconBox}>
+                  <Users size={18} color="#5C85D9" />
+                </View>
+                <View style={styles.qlBadgePill}>
+                  <Text style={styles.qlBadgeText}>
+                    {aptsData.confirmed.length + aptsData.completed.length}
+                  </Text>
+                </View>
               </View>
+              <Text style={styles.qlCardTitle}><TranslatedText>Patients Directory</TranslatedText></Text>
+              <Text style={styles.qlCardSubtitle}><TranslatedText>History & records</TranslatedText></Text>
             </TouchableOpacity>
             
+            {/* 3. New Prescription */}
             <TouchableOpacity 
-              style={[styles.quickLinkBox, { backgroundColor: '#FEF3C7' }]} 
+              style={styles.quickLinkCard} 
               onPress={() => router.push('/prescriptions/new')}
+              activeOpacity={0.75}
             >
-              <Pill size={24} color={COLORS.text} style={styles.qlIcon} />
-              <Text style={styles.qlTitle}>New{'\n'}Prescription</Text>
-              <View style={styles.qlCountBadge}>
-                <Text style={styles.qlCount}>+ Create</Text>
+              <View style={styles.qlHeaderRow}>
+                <View style={styles.qlIconBox}>
+                  <Pill size={18} color="#5C85D9" />
+                </View>
+                <View style={styles.qlBadgePill}>
+                  <Text style={styles.qlBadgeText}>+ Create</Text>
+                </View>
               </View>
+              <Text style={styles.qlCardTitle}><TranslatedText>New Prescription</TranslatedText></Text>
+              <Text style={styles.qlCardSubtitle}><TranslatedText>AI & manual Rx</TranslatedText></Text>
             </TouchableOpacity>
             
+            {/* 4. Finance & Earnings */}
             <TouchableOpacity 
-              style={[styles.quickLinkBox, { backgroundColor: '#F3E8FF' }]} 
+              style={styles.quickLinkCard} 
               onPress={() => router.push('/finance')}
+              activeOpacity={0.75}
             >
-              <Banknote size={24} color={COLORS.text} style={styles.qlIcon} />
-              <Text style={styles.qlTitle}>Finance &amp;{'\n'}Earnings</Text>
-              <View style={styles.qlCountBadge}>
-                <Text style={styles.qlCount}>₹{finance?.totalEarnings || 0}</Text>
+              <View style={styles.qlHeaderRow}>
+                <View style={styles.qlIconBox}>
+                  <Banknote size={18} color="#5C85D9" />
+                </View>
+                <View style={styles.qlBadgePill}>
+                  <Text style={styles.qlBadgeText}>₹{finance?.totalEarnings || 0}</Text>
+                </View>
               </View>
+              <Text style={styles.qlCardTitle}><TranslatedText>Finance & Earnings</TranslatedText></Text>
+              <Text style={styles.qlCardSubtitle}><TranslatedText>Payouts & wallet</TranslatedText></Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -499,7 +529,6 @@ export default function AppointmentsScreen() {
                     </View>
                   </View>
                   <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg, borderColor: statusConfig.border }]}>
-                    <View style={[styles.statusDot, { backgroundColor: statusConfig.dot }]} />
                     <Text style={[styles.statusText, { color: statusConfig.text }]}>
                       <TranslatedText>{statusConfig.label}</TranslatedText>
                     </Text>
@@ -615,7 +644,7 @@ export default function AppointmentsScreen() {
                             } 
                           })}
                         >
-                          <MessageSquare size={14} color="#15803D" />
+                          <MessageSquare size={14} color="#5C85D9" />
                           <Text style={styles.chatActionText}>
                             <TranslatedText>Chat</TranslatedText>
                           </Text>
@@ -635,7 +664,7 @@ export default function AppointmentsScreen() {
                           activeOpacity={0.7}
                           onPress={() => changeMode.mutate({ aid: apt.aid ?? apt.id ?? apt._id, mode: apt.mode === 'online' ? 'offline' : 'online', uid: uid || '', token: getToken })}
                         >
-                          <RefreshCw size={14} color="#3B66C4" />
+                          <RefreshCw size={14} color="#5C85D9" />
                           <Text style={styles.switchModeActionText}>
                             <TranslatedText>Switch Mode</TranslatedText>
                           </Text>
@@ -648,7 +677,7 @@ export default function AppointmentsScreen() {
                           activeOpacity={0.7}
                           onPress={() => router.push({ pathname: '/prescriptions/new', params: { pid: apt.pid ?? apt.patient_id ?? apt.patientId, aid: apt.aid ?? apt.id ?? apt._id, ...(apt.status === 'in_progress' ? { ai: '1' } : {}) } })}
                         >
-                          <FileText size={14} color="#7E22CE" />
+                          <FileText size={14} color="#5C85D9" />
                           <Text style={styles.prescribeActionText}>
                             <TranslatedText>Prescription</TranslatedText>
                           </Text>
@@ -896,31 +925,68 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   sectionTitle: { fontSize: 18.5, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text },
 
-  quickLinksGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  quickLinkBox: {
-    width: '48%',
-    borderRadius: 16,
+  quickLinksGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  quickLinkCard: {
+    width: '48.2%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    position: 'relative',
-    minHeight: 105,
+    borderColor: '#E8EEF5',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    minHeight: 112,
     justifyContent: 'space-between',
   },
-  qlIcon: { marginBottom: 6 },
-  qlTitle: { fontSize: 14.5, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text, lineHeight: 19 },
-  qlCountBadge: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.06)',
+  qlHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
   },
-  qlCount: { fontSize: 12, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text },
+  qlIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF3FB',
+  },
+  qlBadgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9,
+    borderWidth: 1,
+    backgroundColor: '#F8FAFC',
+    borderColor: '#E2E8F0',
+  },
+  qlBadgeText: {
+    fontSize: 11.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#5C85D9',
+  },
+  qlCardTitle: {
+    fontSize: 14,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#0F172A',
+    lineHeight: 19,
+  },
+  qlCardSubtitle: {
+    fontSize: 11.5,
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+    color: '#64748B',
+    marginTop: 2,
+  },
 
   tabsContainer: { flexDirection: 'row', marginTop: 2, marginBottom: 2, minHeight: 32 },
   tab: { 
@@ -1181,13 +1247,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#EEF3FB',
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: '#DBEAFE',
     gap: 6,
   },
   chatActionText: {
-    color: '#15803D',
+    color: '#2563EB',
     fontSize: 12.5,
     fontFamily: FONTS.bold,
     fontWeight: '600',
@@ -1216,11 +1282,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#EEF3FB',
     borderWidth: 1,
-    borderColor: '#D4E2F7',
+    borderColor: '#DBEAFE',
     gap: 6,
   },
   switchModeActionText: {
-    color: '#3B66C4',
+    color: '#2563EB',
     fontSize: 12.5,
     fontFamily: FONTS.bold,
     fontWeight: '600',
@@ -1231,13 +1297,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FAF5FF',
+    backgroundColor: '#EEF3FB',
     borderWidth: 1,
-    borderColor: '#E9D5FF',
+    borderColor: '#DBEAFE',
     gap: 6,
   },
   prescribeActionText: {
-    color: '#7E22CE',
+    color: '#2563EB',
     fontSize: 12.5,
     fontFamily: FONTS.bold,
     fontWeight: '600',
@@ -1248,13 +1314,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#EEF3FB',
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#DBEAFE',
     gap: 6,
   },
   mapActionText: {
-    color: '#B45309',
+    color: '#2563EB',
     fontSize: 12.5,
     fontFamily: FONTS.bold,
     fontWeight: '600',

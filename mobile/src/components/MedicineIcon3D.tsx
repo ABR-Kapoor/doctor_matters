@@ -1,20 +1,19 @@
 import React from 'react';
-import { Image, ImageStyle, StyleProp } from 'react-native';
+import { View, ViewStyle, StyleProp } from 'react-native';
+import { Pill } from 'lucide-react-native';
 
-interface MedicineIcon3DProps {
+interface MedicineIconProps {
   size?: number;
-  style?: StyleProp<ImageStyle>;
+  color?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function MedicineIcon3D({ size = 24, style }: MedicineIcon3DProps) {
+export function MedicineIcon3D({ size = 24, color = '#5C85D9', style }: MedicineIconProps) {
   return (
-    <Image
-      source={require('../../assets/images/3d_pill.png')}
-      style={[{ width: size, height: size }, style]}
-      resizeMode="contain"
-    />
+    <View style={style}>
+      <Pill size={size} color={color} />
+    </View>
   );
 }
 
 export default MedicineIcon3D;
-

@@ -1,14 +1,29 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Linking, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { User, Phone, Mail, Calendar, Activity, FileText, ArrowLeft, Pill, MapPin, ChevronLeft } from 'lucide-react-native';
+import { 
+  User, 
+  Phone, 
+  Mail, 
+  Calendar, 
+  Activity, 
+  FileText, 
+  Pill, 
+  MapPin, 
+  ChevronLeft, 
+  Plus, 
+  CheckCircle2, 
+  Video, 
+  Clock, 
+  AlertCircle 
+} from 'lucide-react-native';
 import { TranslatedText } from '@/components/TranslatedText';
 import { NameText } from '@/components/NameText';
 import { useDoctorPatientDetails } from '@/hooks/queries/doctorQueries';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { useAuth } from '@clerk/expo';
 import { COLORS, FONTS } from '@/constants/theme';
-import { MedicineIcon3D } from '@/components/MedicineIcon3D';
+import { HeaderTitle } from '@/components/HeaderOptions';
 
 export default function PatientDetailScreen() {
   const router = useRouter();
@@ -17,38 +32,42 @@ export default function PatientDetailScreen() {
 
   const { data, isLoading, isError, error } = useDoctorPatientDetails(patientId, getToken as any);
 
-  if (isLoading) return <SafeAreaView style={styles.container} edges={['left', 'right']}><View style={styles.center}><ActivityIndicator size="large" color={COLORS.primary} /></View></SafeAreaView>;
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container} edges={['left', 'right']}>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
-  // Without this the old `isLoading || !data` guard span forever on error.
-  if (isError || !data) return (
-    <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <View style={styles.center}>
-        <Text style={styles.errorTitle}>Could not load patient</Text>
-        <Text style={styles.errorText}>{isError && error ? (error as Error).message : 'Please try again.'}</Text>
-        <TouchableOpacity style={styles.retryBtn} onPress={() => router.back()}>
-          <Text style={styles.retryText}>Go back</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
-  );
+  if (isError || !data) {
+    return (
+      <SafeAreaView style={styles.container} edges={['left', 'right']}>
+        <View style={styles.center}>
+          <Text style={styles.errorTitle}><TranslatedText>Could not load patient</TranslatedText></Text>
+          <Text style={styles.errorText}>{isError && error ? (error as Error).message : 'Please try again.'}</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={() => router.back()} activeOpacity={0.75}>
+            <Text style={styles.retryText}><TranslatedText>Go back</TranslatedText></Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
-  const { patient, appointments } = data;
-
-  const calculateAge = (dob: string) => {
-    if (!dob) return 'N/A';
-    const birthDate = new Date(dob);
-    const age = new Date().getFullYear() - birthDate.getFullYear();
-    return age;
-  };
+  const { patient, appointments = [], prescriptions = [] } = data;
 
   if (!patient) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.center}>
-          <User size={48} color={COLORS.gray} />
+          <View style={styles.emptyIconCircle}>
+            <User size={36} color="#94A3B8" />
+          </View>
           <Text style={styles.emptyText}><TranslatedText>Patient not found</TranslatedText></Text>
-          <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
-            <Text style={styles.primaryBtnText}><TranslatedText>Back to Patients</TranslatedText></Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={() => router.back()} activeOpacity={0.75}>
+            <Text style={styles.retryText}><TranslatedText>Back to Patients</TranslatedText></Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -57,13 +76,64 @@ export default function PatientDetailScreen() {
 
   const imageUrl = patient.user?.profileImageUrl || patient.user?.profile_image_url;
 
+  const calculateAge = (dob?: string | null) => {
+    if (!dob) return null;
+    const birthDate = new Date(dob);
+    if (isNaN(birthDate.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age > 0 ? `${age} yrs` : 'Infant';
+  };
+
+  const getStatusConfig = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'CONFIRMED':
+        return { label: 'Confirmed', bg: '#EFF6FF', text: '#2563EB', dot: '#3B82F6', border: '#DBEAFE' };
+      case 'IN_PROGRESS':
+        return { label: 'In Progress', bg: '#ECFDF5', text: '#059669', dot: '#10B981', border: '#A7F3D0' };
+      case 'PENDING':
+        return { label: 'Pending', bg: '#FFFBEB', text: '#D97706', dot: '#F59E0B', border: '#FDE68A' };
+      case 'COMPLETED':
+        return { label: 'Completed', bg: '#F1F5F9', text: '#475569', dot: '#94A3B8', border: '#E2E8F0' };
+      case 'CANCELLED':
+        return { label: 'Cancelled', bg: '#FEF2F2', text: '#DC2626', dot: '#EF4444', border: '#FECACA' };
+      default:
+        return { label: status || 'Scheduled', bg: '#F8FAFC', text: '#64748B', dot: '#94A3B8', border: '#E2E8F0' };
+    }
+  };
+
+  const handleCall = () => {
+    if (patient.user?.phone) {
+      Linking.openURL(`tel:${patient.user.phone}`);
+    } else {
+      Alert.alert('No Phone Number', 'This patient does not have a registered phone number.');
+    }
+  };
+
+  const handleEmail = () => {
+    if (patient.user?.email) {
+      Linking.openURL(`mailto:${patient.user.email}`);
+    } else {
+      Alert.alert('No Email', 'This patient does not have a registered email address.');
+    }
+  };
+
+  const ageStr = calculateAge(patient.date_of_birth);
+
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        
-        {/* Navigation Header */}
-        <Stack.Screen options={{ 
-          title: 'Patient Profile', 
+    <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
+      {/* Navigation Header */}
+      <Stack.Screen 
+        options={{ 
+          headerTitle: () => <HeaderTitle title="Patient Profile" subtitle="Patient details & medical history" />,
+          headerStyle: {
+            backgroundColor: '#FFFFFF',
+          },
+          headerShadowVisible: false,
           headerLeft: () => (
             <TouchableOpacity
               onPress={() => {
@@ -76,129 +146,351 @@ export default function PatientDetailScreen() {
                 borderRadius: 18,
                 borderWidth: 1,
                 borderColor: '#e5e7eb',
+                backgroundColor: '#FFFFFF',
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginVertical: 6,
               }}
+              activeOpacity={0.7}
             >
               <ChevronLeft size={20} color="#374151" />
             </TouchableOpacity>
           ),
           headerRight: () => (
-            <TouchableOpacity style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center', marginRight: 4, marginVertical: 6 }} onPress={() => router.push(`/prescriptions/new?pid=${patient.pid}`)}>
-              <FileText size={18} color="#374151" />
+            <TouchableOpacity 
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                borderWidth: 1,
+                borderColor: '#e5e7eb',
+                backgroundColor: '#FFFFFF',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginVertical: 6,
+              }}
+              onPress={() => router.push(`/prescriptions/new?pid=${patient.pid}`)}
+              activeOpacity={0.75}
+            >
+              <Plus size={20} color="#374151" />
             </TouchableOpacity>
           ) 
-        }} />
+        }} 
+      />
 
-        {/* Premium Profile Card */}
-        <View style={styles.profileCard}>
-          
-          <View style={styles.profileHeaderBg} />
-          <View style={styles.profileContent}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        
+        {/* Main Patient Card */}
+        <View style={styles.patientCard}>
+          <View style={styles.patientCardTop}>
             <View style={styles.avatarWrapper}>
               {imageUrl ? (
                 <Image source={{ uri: imageUrl }} style={styles.avatarImage} />
               ) : (
-                <User size={40} color={COLORS.text} />
+                <View style={styles.avatarFallback}>
+                  <User size={30} color="#5C85D9" />
+                </View>
               )}
             </View>
-            <Text style={styles.profileName}><NameText name={patient.user.name} /></Text>
-            <Text style={styles.profileSubtitle}>
-              {calculateAge(patient.date_of_birth)} yrs • {patient.blood_group || 'Unknown Blood Group'}
-            </Text>
+            <View style={styles.patientMetaCol}>
+              <Text style={styles.patientName}>
+                <NameText name={patient.user?.name || 'Unnamed Patient'} />
+              </Text>
+              <View style={styles.metaChipsRow}>
+                {ageStr ? (
+                  <View style={styles.metaChip}>
+                    <Text style={styles.metaChipText}>{ageStr}</Text>
+                  </View>
+                ) : null}
+                {patient.gender ? (
+                  <View style={styles.metaChip}>
+                    <Text style={styles.metaChipText}>{patient.gender}</Text>
+                  </View>
+                ) : null}
+                {patient.blood_group ? (
+                  <View style={styles.metaChip}>
+                    <Text style={styles.metaChipText}>🩸 {patient.blood_group}</Text>
+                  </View>
+                ) : null}
+                <View style={styles.metaChip}>
+                  <Text style={styles.metaChipText}>ID: #{patient.pid?.slice(0, 6)?.toUpperCase()}</Text>
+                </View>
+              </View>
+            </View>
+          </View>
 
-            <View style={styles.contactContainer}>
-              {patient.user.phone && (
-                <View style={styles.contactItemRow}>
-                  <Phone size={14} color={COLORS.gray} />
-                  <Text style={styles.contactText}>{patient.user.phone}</Text>
-                </View>
-              )}
-              {patient.user.email && (
-                <View style={styles.contactItemRow}>
-                  <Mail size={14} color={COLORS.gray} />
-                  <Text style={styles.contactText} numberOfLines={1}>{patient.user.email}</Text>
-                </View>
-              )}
+          {/* Contact details */}
+          {(patient.user?.phone || patient.user?.email) && (
+            <View style={styles.contactDetailsBox}>
+              {patient.user?.phone ? (
+                <TouchableOpacity 
+                  style={styles.contactLine} 
+                  onPress={handleCall}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.contactIconContainer}>
+                    <Phone size={13} color="#5C85D9" />
+                  </View>
+                  <Text style={styles.contactValue}>{patient.user.phone}</Text>
+                </TouchableOpacity>
+              ) : null}
+              {patient.user?.email ? (
+                <TouchableOpacity 
+                  style={[styles.contactLine, patient.user?.phone ? { borderTopWidth: 1, borderTopColor: '#F1F5F9' } : {}]} 
+                  onPress={handleEmail}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.contactIconContainer}>
+                    <Mail size={13} color="#5C85D9" />
+                  </View>
+                  <Text style={styles.contactValue} numberOfLines={1}>{patient.user.email}</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
+          )}
+
+          {/* Quick Action Buttons */}
+          <View style={styles.quickActionsRow}>
+            <TouchableOpacity 
+              style={styles.actionBtnOutline} 
+              onPress={handleCall}
+              activeOpacity={0.75}
+            >
+              <Phone size={14} color="#334155" />
+              <Text style={styles.actionBtnOutlineText}><TranslatedText>Call</TranslatedText></Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.actionBtnOutline} 
+              onPress={handleEmail}
+              activeOpacity={0.75}
+            >
+              <Mail size={14} color="#334155" />
+              <Text style={styles.actionBtnOutlineText}><TranslatedText>Email</TranslatedText></Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.actionBtnPrimary} 
+              onPress={() => router.push(`/prescriptions/new?pid=${patient.pid}`)}
+              activeOpacity={0.75}
+            >
+              <FileText size={14} color="#FFFFFF" />
+              <Text style={styles.actionBtnPrimaryText}><TranslatedText>Prescribe</TranslatedText></Text>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Health Summary */}
-        <Text style={styles.sectionTitle}><TranslatedText>Health Summary</TranslatedText></Text>
-        <View style={styles.healthGrid}>
-          <View style={styles.healthCard}>
-            <View style={styles.healthHeaderRow}>
-              <View style={[styles.healthIconBox, { backgroundColor: COLORS.tertiary }]}>
-                <Activity size={14} color={COLORS.error} />
+        {/* Health Summary Section */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}><TranslatedText>Health Summary</TranslatedText></Text>
+        </View>
+
+        <View style={styles.healthSummaryCard}>
+          {/* Allergies */}
+          <View style={styles.healthRow}>
+            <View style={styles.healthRowHeader}>
+              <View style={[styles.healthIconBox, patient.allergies?.length > 0 && { backgroundColor: '#FEF2F2' }]}>
+                <AlertCircle size={15} color={patient.allergies?.length > 0 ? '#DC2626' : '#5C85D9'} />
               </View>
-              <Text style={styles.healthTitle}>Allergies</Text>
+              <Text style={styles.healthRowTitle}><TranslatedText>Allergies</TranslatedText></Text>
+              <View style={[styles.badgePill, patient.allergies?.length > 0 && { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
+                <Text style={[styles.badgePillText, patient.allergies?.length > 0 && { color: '#DC2626' }]}>
+                  {patient.allergies?.length || 0}
+                </Text>
+              </View>
             </View>
             <View style={styles.tagsContainer}>
               {patient.allergies?.length > 0 ? (
-                patient.allergies.map((a: string, i: number) => <Text key={i} style={[styles.tag, styles.tagRed]}>{a}</Text>)
+                patient.allergies.map((allergy: string, i: number) => (
+                  <View key={i} style={[styles.tagPill, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
+                    <Text style={[styles.tagPillText, { color: '#DC2626' }]}>{allergy}</Text>
+                  </View>
+                ))
               ) : (
-                <Text style={styles.noDataText}>None recorded</Text>
-              )}
-            </View>
-          </View>
-          
-          <View style={styles.healthCard}>
-            <View style={styles.healthHeaderRow}>
-              <View style={[styles.healthIconBox, { backgroundColor: COLORS.tertiary }]}>
-                <FileText size={14} color={COLORS.text} />
-              </View>
-              <Text style={styles.healthTitle}>Conditions</Text>
-            </View>
-            <View style={styles.tagsContainer}>
-              {patient.chronic_conditions?.length > 0 ? (
-                patient.chronic_conditions.map((c: string, i: number) => <Text key={i} style={[styles.tag, styles.tagAmber]}>{c}</Text>)
-              ) : (
-                <Text style={styles.noDataText}>None recorded</Text>
+                <Text style={styles.noDataText}><TranslatedText>No known allergies</TranslatedText></Text>
               )}
             </View>
           </View>
 
-          <View style={styles.healthCardFull}>
-            <View style={styles.healthHeaderRow}>
-              <View style={[styles.healthIconBox, { backgroundColor: COLORS.primaryLight || '#E5EDFF' }]}>
-                <MedicineIcon3D size={16} />
+          <View style={styles.healthDivider} />
+
+          {/* Chronic Conditions */}
+          <View style={styles.healthRow}>
+            <View style={styles.healthRowHeader}>
+              <View style={styles.healthIconBox}>
+                <Activity size={15} color="#5C85D9" />
               </View>
-              <Text style={styles.healthTitle}>Current Medications</Text>
+              <Text style={styles.healthRowTitle}><TranslatedText>Chronic Conditions</TranslatedText></Text>
+              <View style={styles.badgePill}>
+                <Text style={styles.badgePillText}>
+                  {patient.chronic_conditions?.length || 0}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.tagsContainer}>
+              {patient.chronic_conditions?.length > 0 ? (
+                patient.chronic_conditions.map((condition: string, i: number) => (
+                  <View key={i} style={styles.tagPill}>
+                    <Text style={styles.tagPillText}>{condition}</Text>
+                  </View>
+                ))
+              ) : (
+                <Text style={styles.noDataText}><TranslatedText>No recorded conditions</TranslatedText></Text>
+              )}
+            </View>
+          </View>
+
+          <View style={styles.healthDivider} />
+
+          {/* Current Medications */}
+          <View style={styles.healthRow}>
+            <View style={styles.healthRowHeader}>
+              <View style={styles.healthIconBox}>
+                <Pill size={15} color="#5C85D9" />
+              </View>
+              <Text style={styles.healthRowTitle}><TranslatedText>Current Medications</TranslatedText></Text>
+              <View style={styles.badgePill}>
+                <Text style={styles.badgePillText}>
+                  {patient.current_medications?.length || 0}
+                </Text>
+              </View>
             </View>
             <View style={styles.tagsContainer}>
               {patient.current_medications?.length > 0 ? (
-                patient.current_medications.map((m: string, i: number) => <Text key={i} style={[styles.tag, styles.tagBlue]}>{m}</Text>)
+                patient.current_medications.map((med: string, i: number) => (
+                  <View key={i} style={styles.tagPill}>
+                    <Text style={styles.tagPillText}>{med}</Text>
+                  </View>
+                ))
               ) : (
-                <Text style={styles.noDataText}>No active medications</Text>
+                <Text style={styles.noDataText}><TranslatedText>No active medications recorded</TranslatedText></Text>
               )}
             </View>
           </View>
         </View>
 
         {/* Appointment History */}
-        <Text style={styles.sectionTitle}><TranslatedText>Appointment History</TranslatedText></Text>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}><TranslatedText>Appointment History</TranslatedText></Text>
+          <View style={styles.badgePill}>
+            <Text style={styles.badgePillText}>
+              {appointments.length} {appointments.length === 1 ? 'visit' : 'visits'}
+            </Text>
+          </View>
+        </View>
+
         <View style={styles.historyCard}>
           {appointments.length === 0 ? (
-            <Text style={styles.emptyText}><TranslatedText>No appointments yet</TranslatedText></Text>
+            <View style={styles.emptyHistoryBox}>
+              <Calendar size={32} color="#94A3B8" />
+              <Text style={styles.emptyText}><TranslatedText>No appointments recorded yet</TranslatedText></Text>
+            </View>
           ) : (
-            appointments.map((apt: any, index: number) => (
-              <View key={apt.aid} style={[styles.aptRow, index !== appointments.length - 1 && styles.aptBorder]}>
-                <View style={styles.aptIcon}>
-                  <Calendar size={18} color={COLORS.gray} />
+            appointments.map((apt: any, index: number) => {
+              const statusCfg = getStatusConfig(apt.status);
+              const isVideo = apt.mode === 'VIDEO';
+              const dateStr = apt.scheduled_date 
+                ? new Date(apt.scheduled_date).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+                : 'Date pending';
+              const timeStr = apt.scheduled_time ? apt.scheduled_time.substring(0, 5) : '';
+
+              return (
+                <View 
+                  key={apt.aid || index} 
+                  style={[styles.aptRow, index !== appointments.length - 1 && styles.aptBorder]}
+                >
+                  {/* Top row: Date/time + Status pill */}
+                  <View style={styles.aptHeaderRow}>
+                    <View style={styles.aptDateContainer}>
+                      <View style={styles.aptCalendarIconBox}>
+                        <Calendar size={14} color="#5C85D9" />
+                      </View>
+                      <Text style={styles.aptDateText}>
+                        {dateStr} {timeStr ? `• ${timeStr}` : ''}
+                      </Text>
+                    </View>
+
+                    {/* Status badge */}
+                    <View style={[styles.aptStatusPill, { backgroundColor: statusCfg.bg, borderColor: statusCfg.border }]}>
+                      <Text style={[styles.aptStatusText, { color: statusCfg.text }]}>
+                        {statusCfg.label}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Complaint & Mode row */}
+                  <View style={styles.aptDetailsRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.aptComplaint}>
+                        {apt.chief_complaint || 'General Consultation'}
+                      </Text>
+                    </View>
+
+                    {/* Mode Tag */}
+                    <View style={[styles.modeTag, isVideo ? styles.modeTagVideo : styles.modeTagClinic]}>
+                      {isVideo ? (
+                        <>
+                          <Video size={11} color="#2563EB" />
+                          <Text style={[styles.modeTagText, { color: '#2563EB' }]}>Video</Text>
+                        </>
+                      ) : (
+                        <>
+                          <MapPin size={11} color="#059669" />
+                          <Text style={[styles.modeTagText, { color: '#059669' }]}>Clinic</Text>
+                        </>
+                      )}
+                    </View>
+                  </View>
                 </View>
-                <View style={{ flex: 1, marginLeft: 16 }}>
-                  <Text style={styles.aptComplaint}>{apt.chief_complaint || 'Consultation'}</Text>
-                  <Text style={styles.aptDate}>{new Date(apt.scheduled_date).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })} at {apt.scheduled_time ? apt.scheduled_time.substring(0, 5) : ''}</Text>
-                </View>
-                <View style={styles.aptStatus}>
-                  <Text style={styles.aptStatusText}>{apt.status}</Text>
-                </View>
-              </View>
-            ))
+              );
+            })
           )}
         </View>
+
+        {/* Prescriptions History Section (if available) */}
+        {prescriptions.length > 0 && (
+          <>
+            <View style={[styles.sectionHeaderRow, { marginTop: 20 }]}>
+              <Text style={styles.sectionTitle}><TranslatedText>Prescription History</TranslatedText></Text>
+              <View style={styles.badgePill}>
+                <Text style={styles.badgePillText}>
+                  {prescriptions.length}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.historyCard}>
+              {prescriptions.map((rx: any, idx: number) => (
+                <View 
+                  key={rx.prescription_id || idx}
+                  style={[styles.aptRow, idx !== prescriptions.length - 1 && styles.aptBorder]}
+                >
+                  <View style={styles.aptHeaderRow}>
+                    <View style={styles.aptDateContainer}>
+                      <View style={styles.aptCalendarIconBox}>
+                        <FileText size={14} color="#5C85D9" />
+                      </View>
+                      <Text style={styles.aptDateText}>
+                        {rx.created_at ? new Date(rx.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
+                      </Text>
+                    </View>
+
+                    <View style={[styles.aptStatusPill, rx.is_active ? { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' } : { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0' }]}>
+                      <Text style={[styles.aptStatusText, { color: rx.is_active ? '#059669' : '#64748B' }]}>
+                        {rx.is_active ? 'Active' : 'Archived'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.aptComplaint}>
+                    {rx.diagnosis || 'Prescription issued'}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -207,61 +499,442 @@ export default function PatientDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFC',
+    backgroundColor: '#F8F9FA',
   },
-  content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 100 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 8 },
-  errorTitle: { fontSize: 17, fontFamily: FONTS.serif,  color: COLORS.text, textAlign: 'center' },
-  errorText: { fontSize: 13, fontFamily: FONTS.regular, fontWeight: '400', color: COLORS.gray, textAlign: 'center', marginTop: 8, lineHeight: 19 },
-  retryBtn: { marginTop: 20, backgroundColor: COLORS.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
-  retryText: { color: COLORS.text, fontFamily: FONTS.bold, fontWeight: '700', fontSize: 13 },
-  
-  navHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.white, justifyContent: 'center', alignItems: 'center', shadowColor: COLORS.black, },
-  prescriptionBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.primaryLight || '#E5EDFF', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, gap: 8, justifyContent: 'center', minHeight: 48 },
-  prescriptionBtnText: { color: COLORS.text, fontFamily: FONTS.bold, fontWeight: '700', fontSize: 15 },
-   profileCard: { backgroundColor: COLORS.white, borderRadius: 16, marginBottom: 24, borderWidth: 1, borderColor: '#e2e8f0', overflow: 'hidden' },
-  profileHeaderBg: { height: 64, backgroundColor: COLORS.primaryLight || '#E5EDFF' },
-  profileContent: { alignItems: 'center', width: '100%', marginTop: -40, paddingHorizontal: 20, paddingBottom: 24 },
-  avatarWrapper: { width: 84, height: 84, borderRadius: 42, backgroundColor: COLORS.white, padding: 4, marginBottom: 14 },
-  avatarImage: { width: '100%', height: '100%', borderRadius: 38, backgroundColor: COLORS.surface },
-  profileName: { fontSize: 20, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text, marginBottom: 4 },
-  profileSubtitle: { fontSize: 13, fontFamily: FONTS.serif,  color: COLORS.gray, marginBottom: 16 },
-  
-  contactItemRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  contactContainer: { width: '100%', marginTop: 8, gap: 8 },
-  
-  contactIconBg: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#5c85d9', justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
-  contactText: { fontSize: 14, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray, textAlign: 'center' },
-  
-  sectionTitle: { fontSize: 20, fontFamily: FONTS.serif,  color: COLORS.text, marginBottom: 16, marginLeft: 4 },
-  
-  healthGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 28 },
-  healthCard: { width: '48%', backgroundColor: COLORS.white, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 12 },
-  healthCardFull: { width: '100%', backgroundColor: COLORS.white, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 12 },
-  healthHeaderRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  healthIconBox: { width: 30, height: 30, borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginRight: 8 },
-  healthTitle: { fontSize: 14, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text },
-  
-  tagsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  tag: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', overflow: 'hidden' },
-  tagRed: { backgroundColor: '#fef2f2', color: COLORS.error },
-  tagAmber: { backgroundColor: '#fffbeb', color: '#d97706' },
-  tagBlue: { backgroundColor: COLORS.primaryLight || '#E5EDFF', color: COLORS.text },
-  noDataText: { fontSize: 13, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray, fontStyle: 'italic', marginTop: 4 },
-  
-  historyCard: { backgroundColor: COLORS.white, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#e2e8f0' },
-  aptRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
-  aptBorder: { borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
-  aptIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
-  aptComplaint: { fontSize: 15, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text },
-  aptDate: { fontSize: 13, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray, marginTop: 4 },
-  aptStatus: { backgroundColor: COLORS.primaryLight || '#E5EDFF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16 },
-  aptStatusText: { fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text, textTransform: 'uppercase' },
-  
-  emptyText: { color: COLORS.gray, fontFamily: FONTS.medium, fontWeight: '500', textAlign: 'center', paddingVertical: 12 },
-  primaryBtn: { marginTop: 24, backgroundColor: COLORS.primary, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
-  primaryBtnText: { color: COLORS.text, fontFamily: FONTS.bold, fontWeight: '700', fontSize: 16 },
+  content: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 140,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#0F172A',
+    textAlign: 'center',
+  },
+  errorText: {
+    fontSize: 13.5,
+    fontFamily: FONTS.regular,
+    color: '#64748B',
+    textAlign: 'center',
+    marginTop: 8,
+    lineHeight: 20,
+  },
+  retryBtn: {
+    marginTop: 20,
+    backgroundColor: '#5C85D9',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retryText: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  emptyIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#EEF3FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  emptyText: {
+    color: '#64748B',
+    fontFamily: FONTS.medium,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  // Header styles
+  headerRoundBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  headerActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#5C85D9',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 18,
+    gap: 5,
+    shadowColor: '#5C85D9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  headerActionBtnText: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+
+  // Main Patient Card
+  patientCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    marginBottom: 16,
+  },
+  patientCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  avatarWrapper: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#EEF3FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 27,
+    backgroundColor: '#F1F5F9',
+  },
+  avatarFallback: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  patientMetaCol: {
+    flex: 1,
+  },
+  patientName: {
+    fontSize: 18,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 4,
+  },
+  metaChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  metaChip: {
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: 6,
+    borderWidth: 1,
+    backgroundColor: '#F8FAFC',
+    borderColor: '#E2E8F0',
+  },
+  metaChipText: {
+    fontSize: 11,
+    fontFamily: FONTS.medium,
+    fontWeight: '600',
+    color: '#475569',
+  },
+
+  // Contact details box
+  contactDetailsBox: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    paddingHorizontal: 12,
+    marginBottom: 14,
+  },
+  contactLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    gap: 8,
+  },
+  contactIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    backgroundColor: '#EEF3FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  contactValue: {
+    fontSize: 12.5,
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+    color: '#334155',
+    flex: 1,
+  },
+
+  // Quick Action Buttons
+  quickActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  actionBtnOutline: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: 10,
+    minHeight: 36,
+    gap: 5,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+  },
+  actionBtnOutlineText: {
+    fontSize: 12.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#334155',
+  },
+  actionBtnPrimary: {
+    flex: 1.2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: 10,
+    minHeight: 36,
+    gap: 5,
+    backgroundColor: '#5C85D9',
+  },
+  actionBtnPrimaryText: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    fontSize: 12.5,
+  },
+
+  // Section Headers
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+    paddingHorizontal: 2,
+  },
+  sectionTitle: {
+    fontSize: 16.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+
+  // Health Summary Card
+  healthSummaryCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    marginBottom: 18,
+  },
+  healthRow: {
+    paddingVertical: 4,
+  },
+  healthRowHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+    gap: 8,
+  },
+  healthIconBox: {
+    width: 26,
+    height: 26,
+    borderRadius: 7,
+    backgroundColor: '#EEF3FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  healthRowTitle: {
+    fontSize: 13.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#0F172A',
+    flex: 1,
+  },
+  healthDivider: {
+    height: 1,
+    backgroundColor: '#F1F5F9',
+    marginVertical: 10,
+  },
+  badgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    borderWidth: 1,
+    backgroundColor: '#F8FAFC',
+    borderColor: '#E2E8F0',
+  },
+  badgePillText: {
+    fontSize: 11,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#5C85D9',
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  tagPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 7,
+    borderWidth: 1,
+    backgroundColor: '#EEF3FB',
+    borderColor: '#DBEAFE',
+  },
+  tagPillText: {
+    fontSize: 11.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#2563EB',
+  },
+  noDataText: {
+    fontSize: 12,
+    fontFamily: FONTS.medium,
+    color: '#64748B',
+    fontStyle: 'italic',
+  },
+
+  // Appointment History Card
+  historyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  emptyHistoryBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 28,
+    gap: 8,
+  },
+  aptRow: {
+    paddingVertical: 14,
+  },
+  aptBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  aptHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  aptDateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  aptCalendarIconBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#EEF3FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aptDateText: {
+    fontSize: 13,
+    fontFamily: FONTS.medium,
+    fontWeight: '600',
+    color: '#334155',
+  },
+  aptStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  aptStatusText: {
+    fontSize: 11,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
+  aptDetailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  aptComplaint: {
+    fontSize: 14,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  modeTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  modeTagVideo: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#DBEAFE',
+  },
+  modeTagClinic: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#BBF7D0',
+  },
+  modeTagText: {
+    fontSize: 11,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
 });
-
-
