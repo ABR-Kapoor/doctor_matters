@@ -7,9 +7,10 @@ export function toMobileNotificationHref(
   url?: string | null,
   data?: Record<string, any> | null,
 ): Href | null {
-  // If video call notification with appointment ID
+  // If video call notification with appointment ID. The doctor app uses a
+  // single video-call screen that reads `aid` from query params.
   if (data?.type === 'video_call' && data?.aid) {
-    return `/video-call/${data.aid}` as Href;
+    return `/video-call?aid=${encodeURIComponent(String(data.aid))}` as Href;
   }
 
   if (data?.type === 'prescription') {
@@ -42,6 +43,11 @@ export function toMobileNotificationHref(
 
   if (path === '/appointments' || path.startsWith('/appointments/')) {
     return '/(dashboard)' as Href;
+  }
+
+  const videoCallMatch = path.match(/^\/video-call\/([^/]+)$/);
+  if (videoCallMatch) {
+    return `/video-call?aid=${encodeURIComponent(decodeURIComponent(videoCallMatch[1]))}` as Href;
   }
 
   return path as Href;

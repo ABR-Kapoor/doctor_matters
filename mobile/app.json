@@ -22,6 +22,7 @@
       }
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/app-icon.png",
@@ -56,7 +57,12 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "root": "./src/app"
+        }
+      ],
       "expo-audio",
       "./plugins/withCleartextTraffic",
       "expo-dev-client",
@@ -90,10 +96,12 @@
     },
     "extra": {
       "router": {},
+      "clerkPublishableKey": "",
+      "apiUrl": "",
       "eas": {
-        "projectId": "c44aa44d-9024-470c-be75-854a2450271f"
+        "projectId": "dd5a8f5f-5b66-4020-8850-9aa927903eb7"
       }
     },
-    "owner": "biryanidev"
+    "owner": "bluxh"
   }
 }

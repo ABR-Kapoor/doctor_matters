@@ -10,7 +10,7 @@
 //   .expo/                   Dev-server state. start.log alone reached 17.8 MB
 //                            over ~100 restarts because it is never truncated.
 //
-// The block list is appended to Expo\'s defaults rather than replacing them, so
+// The block list is appended to Expo's defaults rather than replacing them, so
 // .expo/types (typed routes) and android/app/build stay excluded as before.
 //
 // maxWorkers is capped because the default of 10 per server is per-process: with
@@ -22,16 +22,21 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 
-/** @type {import('expo/metro-config').MetroConfig} */
-const config = getDefaultConfig(__dirname);
+const projectRoot = __dirname;
 
-const sharedRoot = path.resolve(__dirname, 'packages', 'shared');
+/** @type {import('expo/metro-config').MetroConfig} */
+const config = getDefaultConfig(projectRoot);
+
+const sharedRoot = path.resolve(projectRoot, 'packages', 'shared');
+config.projectRoot = projectRoot;
+config.serverRoot = projectRoot;
 config.watchFolders = [
+  projectRoot,
   sharedRoot,
 ];
 
 config.resolver.nodeModulesPaths = [
-  path.resolve(__dirname, 'node_modules'),
+  path.resolve(projectRoot, 'node_modules'),
 ];
 
 config.resolver.extraNodeModules = {

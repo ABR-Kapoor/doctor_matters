@@ -67,3 +67,6 @@ neon_migration.sql
 .windsurf
 
 public/swe-worker-*.js
+
+metro_*.log
+run-mobile.bat
