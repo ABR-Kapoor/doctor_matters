@@ -26,7 +26,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/app-icon.png",
-        "monochromeImage": "./assets/images/app-icon.png"
+        "monochromeImage": "./assets/images/notification-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -52,6 +52,10 @@
       ],
       "package": "com.anonymous.aurasutradoctor"
     },
+    "notification": {
+      "icon": "./assets/images/notification-icon.png",
+      "color": "#208AEF"
+    },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
@@ -69,8 +73,9 @@
       [
         "expo-notifications",
         {
-          "defaultChannel": "doctor-updates-v2",
-          "color": "#208AEF"
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#208AEF",
+          "defaultChannel": "doctor-updates-v2"
         }
       ],
       [

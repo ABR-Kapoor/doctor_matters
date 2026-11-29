@@ -27,7 +27,7 @@ export default function PatientsScreen() {
   if (isLoading && !patients.length) return <SafeAreaView style={styles.container} edges={['left', 'right']}><View style={styles.center}><ActivityIndicator size="large" color={COLORS.primary} /></View></SafeAreaView>;
 
   return (
-    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+    <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <ScrollView 
         contentContainerStyle={styles.content}
         refreshControl={
@@ -47,6 +47,8 @@ export default function PatientsScreen() {
         }>
         <Stack.Screen options={{ 
           headerTitle: () => <HeaderTitle title="All Patients" subtitle="View and manage patient records" />,
+          headerStyle: { backgroundColor: '#FFFFFF' },
+          headerShadowVisible: false,
           headerLeft: () => (
             <TouchableOpacity
               onPress={() => {
@@ -54,9 +56,9 @@ export default function PatientsScreen() {
                 else router.push('/');
               }}
               style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
+                width: 36,
+                height: 36,
+                borderRadius: 18,
                 borderWidth: 1,
                 borderColor: '#e5e7eb',
                 backgroundColor: '#FFFFFF',
@@ -68,6 +70,7 @@ export default function PatientsScreen() {
               <ChevronLeft size={20} color="#374151" />
             </TouchableOpacity>
           ),
+          headerRight: () => <View style={{ width: 36, height: 36 }} />,
         }} />
         <View style={styles.searchCard}>
           <Search size={18} color={COLORS.gray} style={styles.searchIcon} />
@@ -134,8 +137,8 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 40,
+    paddingTop: 12,
+    paddingBottom: 140,
   },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {

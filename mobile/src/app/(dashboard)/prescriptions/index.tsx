@@ -14,7 +14,6 @@ import { useAuth } from '@clerk/expo';
 import { globalShowToast as showToast } from '@/lib/NotificationContext';
 const Toast = { show: (opts: any) => { showToast && showToast(opts.text1, opts.text2, opts.type || 'info'); } };
 import { COLORS, FONTS } from '@/constants/theme';
-import { MedicineIcon3D } from '@/components/MedicineIcon3D';
 
 function AdherenceSummary({ stats }: { stats: any }) {
   if (!stats || !stats.total_doses) return null;
@@ -112,7 +111,7 @@ export default function PrescriptionsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+    <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <ScrollView 
         contentContainerStyle={styles.content}
         refreshControl={
@@ -156,7 +155,9 @@ export default function PrescriptionsScreen() {
         {draftPrescriptions.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Clock size={18} color={COLORS.text} />
+              <View style={styles.sectionIconBox}>
+                <Clock size={16} color="#5C85D9" />
+              </View>
               <Text style={styles.sectionTitle}>Drafts ({draftPrescriptions.length})</Text>
             </View>
             <View style={styles.list}>
@@ -170,14 +171,14 @@ export default function PrescriptionsScreen() {
                       <NameText name={prescription.patients?.users?.name} fallback="Patient" />
                       <MarkdownText style={styles.timeText}>{prescription.diagnosis || 'No diagnosis recorded'}</MarkdownText>
                     </View>
-                    <View style={[styles.statusBadge, { backgroundColor: COLORS.tertiary }]}>
-                      <Text style={[styles.statusText, { color: COLORS.text }]}>DRAFT</Text>
+                    <View style={[styles.statusBadge, { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderWidth: 1 }]}>
+                      <Text style={[styles.statusText, { color: '#64748B' }]}>DRAFT</Text>
                     </View>
                   </View>
 
                   <View style={styles.actions}>
                     <TouchableOpacity style={[styles.actionBtn, styles.btnOutline]} onPress={() => router.push(`/prescriptions/${prescription.prescription_id}/edit`)}>
-                      <Edit size={14} color={COLORS.text} />
+                      <Edit size={14} color="#334155" />
                       <Text style={styles.btnOutlineText}>Edit</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -186,16 +187,16 @@ export default function PrescriptionsScreen() {
                       disabled={sendInFlight === prescription.prescription_id}
                     >
                       {sendInFlight === prescription.prescription_id ? (
-                        <ActivityIndicator size="small" color={COLORS.text} />
+                        <ActivityIndicator size="small" color="#FFFFFF" />
                       ) : (
-                        <Send size={14} color={COLORS.text} />
+                        <Send size={14} color="#FFFFFF" />
                       )}
                       <Text style={styles.btnPrimaryText}>
                         {sendInFlight === prescription.prescription_id ? 'Sending...' : 'Send'}
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionBtnDanger} onPress={() => handleDelete(prescription.prescription_id)}>
-                      <Trash size={16} color={COLORS.error} />
+                      <Trash size={16} color="#DC2626" />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -207,13 +208,17 @@ export default function PrescriptionsScreen() {
         {/* Sent Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <MedicineIcon3D size={20} style={{ marginRight: 6 }} />
+            <View style={styles.sectionIconBox}>
+              <Pill size={16} color="#5C85D9" />
+            </View>
             <Text style={styles.sectionTitle}>Sent Prescriptions ({sentPrescriptions.length})</Text>
           </View>
 
           {sentPrescriptions.length === 0 ? (
             <View style={styles.emptyState}>
-              <MedicineIcon3D size={48} style={{ marginBottom: 12 }} />
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#EEF3FB', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                <Pill size={32} color="#5C85D9" />
+              </View>
               <Text style={styles.emptyText}><TranslatedText>No sent prescriptions yet</TranslatedText></Text>
             </View>
           ) : (
@@ -253,7 +258,7 @@ export default function PrescriptionsScreen() {
                       style={[styles.actionBtn, styles.btnPrimary]}
                       onPress={() => router.push(`/prescriptions/${prescription.prescription_id}/progress`)}
                     >
-                      <FileText size={14} color={COLORS.text} />
+                      <FileText size={14} color="#FFFFFF" />
                       <Text style={styles.btnPrimaryText}>Progress</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionBtnDanger} onPress={() => handleDelete(prescription.prescription_id)}>
@@ -275,7 +280,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  content: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 100 },
+  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 140 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 16 },
   badge: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.badge, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, alignSelf: 'flex-start', marginBottom: 12 },
@@ -286,9 +291,17 @@ const styles = StyleSheet.create({
   headerBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.primary, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, marginTop: 4, justifyContent: 'center', minHeight: 48 },
   headerBtnText: { color: COLORS.white, fontFamily: FONTS.bold, fontWeight: '700', fontSize: 15, marginLeft: 6 },
   
-  section: { marginBottom: 20 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 18, fontFamily: FONTS.serif,  color: COLORS.text, marginLeft: 8 },
+  section: { marginBottom: 20, marginTop: 4 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 14, gap: 8 },
+  sectionIconBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#EEF3FB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionTitle: { fontSize: 17, fontFamily: FONTS.bold, fontWeight: '700', color: '#0F172A' },
   
   emptyState: { padding: 40, alignItems: 'center', backgroundColor: COLORS.surface, borderRadius: 24, marginTop: 4 },
   emptyText: { marginTop: 16, color: COLORS.gray, fontFamily: FONTS.medium, fontWeight: '500' },

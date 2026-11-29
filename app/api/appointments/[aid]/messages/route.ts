@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireDoctor, requireOwnAppointment } from '@/lib/authz';
+import {
+    NOTIFICATION_URLS,
+    notifyOnce,
+    PATIENT_PUSH_CHANNEL,
+} from '@/lib/shared/notifications/inApp';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -187,95 +192,45 @@ export async function POST(
             sender_image: doctorAvatar,
         };
 
-        // Notify the recipient (patient) with batch notification
         try {
             const [pt] = await sql`
-                SELECT p.uid as patient_uid, u.name as patient_name
+                SELECT p.uid as patient_uid, p.pid as patient_pid
                 FROM patients p
-                JOIN users u ON p.uid = u.uid
                 WHERE p.pid = ${appointment.pid}
                 LIMIT 1
             `;
 
-            if (pt?.patient_uid) {
-                // Count all unread messages from doctor for this patient on this appointment
-                const [unreadDoc] = await sql`
-                    SELECT count(*)::int as count
-                    FROM appointment_messages
-                    WHERE aid = ${aid}
-                      AND sender_role = 'doctor'
-                      AND read_at IS NULL
-                `;
-                const unreadCount = unreadDoc?.count || 1;
-                const docDisplayName = auth.data.name ? `Dr. ${auth.data.name}` : 'Your doctor';
-                const notifTitle = unreadCount > 1 
-                    ? `New Messages from ${docDisplayName} (${unreadCount})` 
-                    : `New Message from ${docDisplayName}`;
-                const notifBody = unreadCount > 1
-                    ? `You have ${unreadCount} new messages: "${content.slice(0, 80)}${content.length > 80 ? '...' : ''}"`
-                    : content.slice(0, 120);
+            if (pt?.patient_uid && newMessage?.message_id) {
+                const rawDoctorName = auth.data.name || 'Doctor';
+                const docDisplayName = /^dr\.?\s+/i.test(rawDoctorName)
+                    ? rawDoctorName
+                    : `Dr. ${rawDoctorName}`;
 
-                // Check for existing unread chat notification for this appointment to batch update
-                const [existingNotif] = await sql`
-                    SELECT notification_id FROM notifications
-                    WHERE uid = ${pt.patient_uid}
-                      AND is_read = false
-                      AND type = 'general'
-                      AND (metadata->>'aid') = ${aid}
-                    ORDER BY created_at DESC
-                    LIMIT 1
-                `;
-
-                if (existingNotif) {
-                    await sql`
-                        UPDATE notifications
-                        SET title = ${notifTitle},
-                            body = ${notifBody},
-                            created_at = NOW(),
-                            metadata = ${JSON.stringify({
-                                aid,
-                                count: unreadCount,
-                                sender_role: 'doctor',
-                                image_url: doctorAvatar,
-                                avatar_url: doctorAvatar,
-                                doctor_name: docDisplayName,
-                                did: auth.data.did,
-                                appointment_id: aid,
-                            })}::jsonb
-                        WHERE notification_id = ${existingNotif.notification_id}
-                    `;
-                } else {
-                    await sql`
-                        INSERT INTO notifications (
-                            uid,
-                            title,
-                            body,
-                            type,
-                            is_read,
-                            action_url,
-                            metadata,
-                            created_at
-                        ) VALUES (
-                            ${pt.patient_uid},
-                            ${notifTitle},
-                            ${notifBody},
-                            'general',
-                            false,
-                            ${`/chat/${aid}`},
-                            ${JSON.stringify({
-                                aid,
-                                count: unreadCount,
-                                sender_role: 'doctor',
-                                image_url: doctorAvatar,
-                                avatar_url: doctorAvatar,
-                                doctor_name: docDisplayName,
-                                did: auth.data.did,
-                                appointment_id: aid,
-                            })}::jsonb,
-                            NOW()
-                        )
-                    `;
-                }
+                await notifyOnce({
+                    uid: pt.patient_uid,
+                    title: `New Message from ${docDisplayName}`,
+                    body: content ? content.slice(0, 140) : 'Sent an attachment',
+                    type: 'general',
+                    actionUrl: NOTIFICATION_URLS.chat(String(aid)),
+                    eventKey: `chat:${String(aid)}:${String(newMessage.message_id)}`,
+                    push: true,
+                    pushChannelId: PATIENT_PUSH_CHANNEL,
+                    metadata: {
+                        kind: 'chat',
+                        message_id: String(newMessage.message_id),
+                        aid: String(aid),
+                        appointment_id: String(aid),
+                        pid: pt.patient_pid || appointment.pid,
+                        did: auth.data.did,
+                        sender_uid: auth.data.uid,
+                        sender_role: 'doctor',
+                        doctor_name: docDisplayName,
+                        image_url: doctorAvatar || null,
+                        avatar_url: doctorAvatar || null,
+                        media_url: mediaUrl,
+                        push_channel: PATIENT_PUSH_CHANNEL,
+                    },
+                });
             }
         } catch (notifErr) {
             console.error('[API Messages POST] Failed to trigger patient notification:', notifErr);

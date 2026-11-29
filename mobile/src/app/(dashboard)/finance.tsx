@@ -144,8 +144,7 @@ export default function FinanceScreen() {
             <ChevronLeft size={20} color="#374151" />
           </TouchableOpacity>
           <View style={styles.navHeaderCenter}>
-            <Text style={styles.navHeaderTitle}>Wallet</Text>
-            <Text style={styles.navHeaderSubtitle}>Earnings, payouts & history</Text>
+            <HeaderTitle title="Wallet" subtitle="Earnings, payouts & history" />
           </View>
           <View style={styles.headerPlaceholder} />
         </View>
@@ -296,8 +295,7 @@ export default function FinanceScreen() {
           <ChevronLeft size={20} color="#374151" />
         </TouchableOpacity>
         <View style={styles.navHeaderCenter}>
-          <Text style={styles.navHeaderTitle}>Wallet</Text>
-          <Text style={styles.navHeaderSubtitle}>Earnings, payouts & history</Text>
+          <HeaderTitle title="Wallet" subtitle="Earnings, payouts & history" />
         </View>
         <View style={styles.headerPlaceholder} />
       </View>
@@ -330,51 +328,70 @@ export default function FinanceScreen() {
         )}
 
         <View style={styles.statsGrid}>
-          <View style={[styles.statCard, { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' }]}>
-            <View style={[styles.iconBox, { backgroundColor: '#dcfce7' }]}><Wallet size={22} color="#16a34a" /></View>
-            <Text style={[styles.statLabel, { color: '#15803d' }]}>Available</Text>
-            <Text style={[styles.statValue, { color: '#16a34a' }]}>{formatINR(wallet?.availableBalance ?? 0)}</Text>
+          <View style={styles.statCard}>
+            <View style={styles.statCardTopRow}>
+              <View style={[styles.statIconBox, { backgroundColor: '#F0FDF4' }]}>
+                <Wallet size={18} color="#15803D" />
+              </View>
+              <View style={[styles.statBadgePill, { backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }]}>
+                <Text style={[styles.statBadgeText, { color: '#15803D' }]}>Active</Text>
+              </View>
+            </View>
+            <View>
+              <Text style={styles.statLabel}>Available Balance</Text>
+              <Text style={styles.statValue}>{formatINR(wallet?.availableBalance ?? 0)}</Text>
+            </View>
           </View>
-          <View style={[styles.statCard, { backgroundColor: '#fffbeb', borderColor: '#fde68a' }]}>
-            <View style={[styles.iconBox, { backgroundColor: '#fef3c7' }]}><Clock size={22} color="#d97706" /></View>
-            <Text style={[styles.statLabel, { color: '#b45309' }]}>On hold</Text>
-            <Text style={[styles.statValue, { color: '#d97706' }]}>{formatINR(wallet?.heldAmount ?? 0)}</Text>
+
+          <View style={styles.statCard}>
+            <View style={styles.statCardTopRow}>
+              <View style={[styles.statIconBox, { backgroundColor: '#F1F5F9' }]}>
+                <Clock size={18} color="#64748B" />
+              </View>
+              <View style={[styles.statBadgePill, { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
+                <Text style={[styles.statBadgeText, { color: '#64748B' }]}>On Hold</Text>
+              </View>
+            </View>
+            <View>
+              <Text style={styles.statLabel}>Pending Clearance</Text>
+              <Text style={styles.statValue}>{formatINR(wallet?.heldAmount ?? 0)}</Text>
+            </View>
           </View>
         </View>
 
         <View style={styles.singleLineStatsRow}>
-          <View style={[styles.singleLineCard, { backgroundColor: '#ecfdf5', borderColor: '#a7f3d0' }]}>
+          <View style={styles.singleLineCard}>
             <View style={styles.singleLineCardHeader}>
-              <View style={[styles.singleLineIconBox, { backgroundColor: '#d1fae5' }]}>
+              <View style={[styles.singleLineIconBox, { backgroundColor: '#F0FDF4' }]}>
                 <ArrowDownLeft size={13} color="#059669" />
               </View>
-              <Text style={[styles.singleLineLabel, { color: '#047857' }]} numberOfLines={1}>Credited</Text>
+              <Text style={styles.singleLineLabel} numberOfLines={1}>Credited</Text>
             </View>
             <Text style={[styles.singleLineValue, { color: '#059669' }]} numberOfLines={1} adjustsFontSizeToFit>
               {formatINR(wallet?.lifetimeCredited ?? 0)}
             </Text>
           </View>
 
-          <View style={[styles.singleLineCard, { backgroundColor: '#fef2f2', borderColor: '#fecaca' }]}>
+          <View style={styles.singleLineCard}>
             <View style={styles.singleLineCardHeader}>
-              <View style={[styles.singleLineIconBox, { backgroundColor: '#fee2e2' }]}>
-                <ArrowUpRight size={13} color="#dc2626" />
+              <View style={[styles.singleLineIconBox, { backgroundColor: '#FEF2F2' }]}>
+                <ArrowUpRight size={13} color="#DC2626" />
               </View>
-              <Text style={[styles.singleLineLabel, { color: '#b91c1c' }]} numberOfLines={1}>Debited</Text>
+              <Text style={styles.singleLineLabel} numberOfLines={1}>Debited</Text>
             </View>
-            <Text style={[styles.singleLineValue, { color: '#dc2626' }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={[styles.singleLineValue, { color: '#DC2626' }]} numberOfLines={1} adjustsFontSizeToFit>
               {formatINR(wallet?.lifetimeDebited ?? 0)}
             </Text>
           </View>
 
-          <View style={[styles.singleLineCard, { backgroundColor: '#eff6ff', borderColor: '#bfdbfe' }]}>
+          <View style={styles.singleLineCard}>
             <View style={styles.singleLineCardHeader}>
-              <View style={[styles.singleLineIconBox, { backgroundColor: '#dbeafe' }]}>
-                <Banknote size={13} color="#2563eb" />
+              <View style={[styles.singleLineIconBox, { backgroundColor: '#EEF3FB' }]}>
+                <Banknote size={13} color="#2563EB" />
               </View>
-              <Text style={[styles.singleLineLabel, { color: '#1d4ed8' }]} numberOfLines={1}>Withdrawn</Text>
+              <Text style={styles.singleLineLabel} numberOfLines={1}>Withdrawn</Text>
             </View>
-            <Text style={[styles.singleLineValue, { color: '#1e40af' }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={[styles.singleLineValue, { color: '#1E40AF' }]} numberOfLines={1} adjustsFontSizeToFit>
               {formatINR(wallet?.lifetimeWithdrawn ?? 0)}
             </Text>
           </View>
@@ -382,14 +399,18 @@ export default function FinanceScreen() {
 
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <View style={[styles.iconBox, { backgroundColor: COLORS.surface }]}><CreditCard size={20} color={COLORS.text} /></View>
+            <View style={[styles.iconBox, { backgroundColor: '#EEF3FB' }]}>
+              <CreditCard size={18} color="#3B66C4" />
+            </View>
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.cardTitle}>Payout Account</Text>
-              <Text style={styles.cardDesc}>{bankDetailsAdded ? 'Saved payout destination' : 'Required to receive payments'}</Text>
+              <Text style={styles.cardDesc}>
+                {bankDetailsAdded ? 'Saved destination for your withdrawals' : 'Add account to receive earnings'}
+              </Text>
             </View>
             {bankDetailsAdded && (
-              <TouchableOpacity style={styles.editBtn} onPress={() => router.push('/profile?step=finance')}>
-                <Pencil size={14} color={COLORS.primary} />
+              <TouchableOpacity style={styles.editBtn} onPress={() => router.push('/profile?step=finance')} activeOpacity={0.75}>
+                <Pencil size={13} color="#2563EB" />
                 <Text style={styles.editBtnText}>Edit</Text>
               </TouchableOpacity>
             )}
@@ -440,18 +461,23 @@ export default function FinanceScreen() {
               </TouchableOpacity>
             </>
           ) : (
-            <View style={[styles.card, styles.accountCard]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: COLORS.white, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, marginRight: 8 }}>
-                  {savedPayoutMethod === 'upi' ? <Smartphone size={14} color={COLORS.primary} /> : <Landmark size={14} color={COLORS.primary} />}
-                  <Text style={{ fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.primary }}>{savedPayoutMethod === 'upi' ? 'UPI' : 'Bank'}</Text>
+            <View style={styles.accountCard}>
+              <View style={styles.accountCardHeader}>
+                <View style={[styles.accountMethodBadge, { backgroundColor: '#EEF3FB', borderColor: '#DBEAFE' }]}>
+                  {savedPayoutMethod === 'upi' ? <Smartphone size={13} color="#2563EB" /> : <Landmark size={13} color="#2563EB" />}
+                  <Text style={[styles.accountMethodText, { color: '#2563EB' }]}>
+                    {savedPayoutMethod === 'upi' ? 'UPI' : 'Bank Account'}
+                  </Text>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: payoutReady ? COLORS.white : '#fef3c7', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 }}>
-                  <ShieldCheck size={14} color={payoutReady ? '#059669' : '#b45309'} />
-                  <Text style={{ fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: payoutReady ? '#059669' : '#b45309' }}>{payoutReady ? 'Ready' : 'Setup incomplete'}</Text>
+                <View style={[styles.accountStatusBadge, payoutReady ? { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' } : { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
+                  <ShieldCheck size={13} color={payoutReady ? '#059669' : '#64748B'} />
+                  <Text style={[styles.accountStatusText, { color: payoutReady ? '#059669' : '#64748B' }]}>
+                    {payoutReady ? 'Destination Ready' : 'Setup Incomplete'}
+                  </Text>
                 </View>
               </View>
-              <Text style={styles.accountName}>{savedBank.accountHolderName || 'Account holder'}</Text>
+
+              <Text style={styles.accountName}>{savedBank.accountHolderName || 'Account Holder'}</Text>
               {savedPayoutMethod === 'upi' ? (
                 <Text style={styles.accountMeta}>{savedBank.payoutUpiId || 'UPI ID missing'}</Text>
               ) : (
@@ -460,8 +486,14 @@ export default function FinanceScreen() {
                   <Text style={styles.accountMetaSmall}>{savedBank.ifscCode || 'IFSC missing'}{savedBank.branchName ? ` · ${savedBank.branchName}` : ''}</Text>
                 </>
               )}
+
               {!isVerified && (
-                <Text style={styles.warnText}>Your profile is under review. Payouts unlock after verification.</Text>
+                <View style={styles.inlineWarningBox}>
+                  <AlertCircle size={14} color="#DC2626" style={{ marginTop: 2 }} />
+                  <Text style={styles.inlineWarningText}>
+                    Your profile is under review. Payouts unlock once approved by an admin.
+                  </Text>
+                </View>
               )}
             </View>
           )}
@@ -469,31 +501,72 @@ export default function FinanceScreen() {
 
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <View style={[styles.iconBox, { backgroundColor: COLORS.successBg }]}><Banknote size={20} color="#059669" /></View>
+            <View style={[styles.iconBox, { backgroundColor: '#F0FDF4' }]}>
+              <Banknote size={18} color="#15803D" />
+            </View>
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.cardTitle}>Withdraw Earnings</Text>
-              <Text style={styles.cardDesc}>{formatINR(wallet?.availableBalance ?? 0)} available · Fee {formatINR(payoutFee)} · Min {formatINR(minPayoutAmount)}</Text>
+              <Text style={styles.cardDesc}>
+                {formatINR(wallet?.availableBalance ?? 0)} available · Fee {formatINR(payoutFee)} · Min {formatINR(minPayoutAmount)}
+              </Text>
             </View>
           </View>
 
-          {!payoutReady && (
-            <Text style={styles.warnText}>Add your bank or UPI payout details to withdraw earnings.</Text>
-          )}
-          {payoutReady && hasOpenPayout && (
-            <Text style={[styles.warnText, { color: COLORS.primary }]}>A payout request is already in progress.</Text>
-          )}
+          {/* Business rule: Without admin verification, payout is not allowed */}
+          {!isVerified ? (
+            <View style={styles.verificationLockedBox}>
+              <View style={styles.verificationLockedHeader}>
+                <AlertCircle size={15} color="#DC2626" />
+                <Text style={styles.verificationLockedTitle}>Admin Verification Required</Text>
+              </View>
+              <Text style={styles.verificationLockedDesc}>
+                Payouts are strictly locked until your doctor credentials and profile are approved by an administrator.
+              </Text>
+            </View>
+          ) : !payoutReady ? (
+            <View style={[styles.inlineWarningBox, { backgroundColor: '#EEF3FB', borderColor: '#DBEAFE' }]}>
+              <AlertCircle size={14} color="#2563EB" style={{ marginTop: 2 }} />
+              <Text style={[styles.inlineWarningText, { color: '#1E40AF' }]}>
+                Add your bank account or UPI payout details above to withdraw earnings.
+              </Text>
+            </View>
+          ) : hasOpenPayout ? (
+            <View style={styles.inProgressBox}>
+              <Clock size={15} color="#2563EB" style={{ marginTop: 2 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inProgressTitle}>Payout Request In Progress</Text>
+                <Text style={styles.inProgressDesc}>
+                  A withdrawal request is currently being processed by administration. You can submit another once completed.
+                </Text>
+              </View>
+            </View>
+          ) : null}
 
           {!showPayoutForm ? (
             <TouchableOpacity
-              style={[styles.primaryBtn, (!payoutReady || hasOpenPayout || (wallet?.availableBalance ?? 0) < minPayoutAmount) && { opacity: 0.4 }]}
+              style={[
+                styles.primaryBtn,
+                (!isVerified || !payoutReady || hasOpenPayout || (wallet?.availableBalance ?? 0) < minPayoutAmount) && styles.disabledBtn
+              ]}
               onPress={() => setShowPayoutForm(true)}
-              disabled={!payoutReady || hasOpenPayout || (wallet?.availableBalance ?? 0) < minPayoutAmount}
+              disabled={!isVerified || !payoutReady || hasOpenPayout || (wallet?.availableBalance ?? 0) < minPayoutAmount}
+              activeOpacity={0.8}
             >
-              <Text style={styles.primaryBtnText}>Request Payout</Text>
+              <Text style={styles.primaryBtnText}>
+                {!isVerified 
+                  ? 'Admin Verification Required' 
+                  : !payoutReady 
+                    ? 'Add Payout Destination First' 
+                    : hasOpenPayout 
+                      ? 'Payout In Progress' 
+                      : (wallet?.availableBalance ?? 0) < minPayoutAmount 
+                        ? `Minimum ${formatINR(minPayoutAmount)} Required` 
+                        : 'Request Payout'}
+              </Text>
             </TouchableOpacity>
           ) : (
             <View style={{ marginTop: 4 }}>
-              <Text style={styles.label}>Amount (INR)</Text>
+              <Text style={styles.label}>Withdrawal Amount (INR)</Text>
               <TextInput
                 style={styles.input}
                 value={payoutAmount}
@@ -503,9 +576,11 @@ export default function FinanceScreen() {
                 placeholderTextColor={COLORS.gray}
               />
               {Number(payoutAmount) > payoutFee && (
-                <Text style={styles.accountMetaSmall}>You will receive {formatINR(Number(payoutAmount) - payoutFee)} after the fee.</Text>
+                <Text style={styles.netAmountText}>
+                  Net credit: {formatINR(Number(payoutAmount) - payoutFee)} (after {formatINR(payoutFee)} processing fee)
+                </Text>
               )}
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
                 <TouchableOpacity
                   style={[styles.primaryBtn, { flex: 1, marginTop: 0, backgroundColor: '#059669' }]}
                   onPress={handlePayoutRequest}
@@ -513,13 +588,13 @@ export default function FinanceScreen() {
                 >
                   {requestPayoutMutation.isPending
                     ? <ActivityIndicator color={COLORS.white} />
-                    : <Text style={styles.primaryBtnText}>Submit</Text>}
+                    : <Text style={styles.primaryBtnText}>Submit Request</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.primaryBtn, { flex: 1, marginTop: 0, backgroundColor: COLORS.surface }]}
+                  style={[styles.primaryBtn, { flex: 1, marginTop: 0, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0' }]}
                   onPress={() => { setShowPayoutForm(false); setPayoutAmount(''); }}
                 >
-                  <Text style={[styles.primaryBtnText, { color: COLORS.text }]}>Cancel</Text>
+                  <Text style={[styles.primaryBtnText, { color: '#334155' }]}>Cancel</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -761,7 +836,7 @@ export default function FinanceScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 100 },
+  content: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 140 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 8 },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingBottom: 130 },
   centerCard: { width: '100%', maxWidth: 340, alignItems: 'center', justifyContent: 'center', marginTop: -20 },
@@ -776,19 +851,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.background,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
   },
   headerBack: {
     width: 38,
     height: 38,
     borderRadius: 19,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: '#E8EEF5',
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
   },
   navHeaderCenter: {
     flex: 1,
@@ -796,17 +878,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navHeaderTitle: {
-    fontSize: 19,
+    fontSize: 18,
     fontFamily: FONTS.bold,
     fontWeight: '700',
-    color: '#111827',
+    color: '#0F172A',
   },
   navHeaderSubtitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: FONTS.medium,
     fontWeight: '500',
-    color: '#6B7280',
-    marginTop: 2,
+    color: '#64748B',
+    marginTop: 1,
   },
   headerPlaceholder: {
     width: 38,
@@ -820,11 +902,48 @@ const styles = StyleSheet.create({
   retrySmall: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#fecaca' },
   retrySmallText: { fontSize: 12, fontFamily: FONTS.bold, fontWeight: '700', color: '#b91c1c' },
 
-  statsGrid: { flexDirection: 'row', gap: 12, marginBottom: 16 },
-  statCard: { flex: 1, backgroundColor: COLORS.white, padding: 14, borderRadius: 14, shadowColor: COLORS.black, alignItems: 'flex-start', borderWidth: 1, borderColor: '#e2e8f0' },
-  iconBox: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
-  statLabel: { fontSize: 13, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748b' },
-  statValue: { fontSize: 18, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text, marginTop: 5 },
+  statsGrid: { flexDirection: 'row', gap: 12, marginBottom: 14 },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    padding: 15,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    minHeight: 110,
+    justifyContent: 'space-between',
+  },
+  statCardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  statIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statBadgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  statBadgeText: {
+    fontSize: 10.5,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
+  statLabel: { fontSize: 12, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748B' },
+  statValue: { fontSize: 20, fontFamily: FONTS.bold, fontWeight: '700', color: '#0F172A', marginTop: 2 },
 
   singleLineStatsRow: {
     flexDirection: 'row',
@@ -833,85 +952,255 @@ const styles = StyleSheet.create({
   },
   singleLineCard: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
     paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderRadius: 12,
+    paddingHorizontal: 9,
+    borderRadius: 14,
     borderWidth: 1,
+    borderColor: '#E8EEF5',
     alignItems: 'flex-start',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
   singleLineCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginBottom: 6,
+    marginBottom: 5,
     width: '100%',
   },
   singleLineIconBox: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 22,
+    height: 22,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   singleLineLabel: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontFamily: FONTS.medium,
     fontWeight: '600',
+    color: '#64748B',
     flexShrink: 1,
   },
   singleLineValue: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontFamily: FONTS.bold,
     fontWeight: '700',
   },
 
-  card: { backgroundColor: COLORS.white, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#e2e8f0', shadowColor: COLORS.black, marginBottom: 20 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-  cardTitle: { fontSize: 18, fontFamily: FONTS.serif, color: COLORS.text },
-  cardDesc: { fontSize: 13.5, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748b', marginTop: 4 },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: COLORS.surface },
-  editBtnText: { fontSize: 12, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.primary },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    shadowColor: '#1E293B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    marginBottom: 16,
+  },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
+  cardTitle: { fontSize: 16.5, fontFamily: FONTS.bold, fontWeight: '700', color: '#0F172A' },
+  cardDesc: { fontSize: 12.5, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748B', marginTop: 2 },
+  iconBox: { width: 36, height: 36, borderRadius: 11, justifyContent: 'center', alignItems: 'center' },
+  editBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 9,
+    backgroundColor: '#EEF3FB',
+  },
+  editBtnText: { fontSize: 12, fontFamily: FONTS.bold, fontWeight: '700', color: '#2563EB' },
 
-  toggleRow: { flexDirection: 'row', backgroundColor: '#f1f5f9', padding: 5, borderRadius: 14, marginBottom: 20 },
-  toggleBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, borderRadius: 10, gap: 8 },
-  toggleBtnActive: { backgroundColor: COLORS.white, shadowColor: COLORS.black },
-  toggleText: { fontSize: 14, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray },
-  toggleTextActive: { color: COLORS.primary, fontFamily: FONTS.bold, fontWeight: '700' },
+  toggleRow: { flexDirection: 'row', backgroundColor: '#F1F5F9', padding: 4, borderRadius: 12, marginBottom: 16 },
+  toggleBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 9, gap: 6 },
+  toggleBtnActive: { backgroundColor: '#FFFFFF', shadowColor: '#1E293B', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, elevation: 1 },
+  toggleText: { fontSize: 13, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748B' },
+  toggleTextActive: { color: '#0F172A', fontFamily: FONTS.bold, fontWeight: '700' },
 
-  formGroup: { marginBottom: 18 },
-  label: { fontSize: 13.5, fontFamily: FONTS.bold, fontWeight: '700', color: '#334155', marginBottom: 8, marginTop: 4 },
-  input: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0', color: COLORS.text, fontFamily: FONTS.medium, fontWeight: '500', fontSize: 15 },
-  primaryBtn: { backgroundColor: COLORS.primary, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 14, minHeight: 50, shadowColor: COLORS.black },
-  primaryBtnText: { color: COLORS.white, fontFamily: FONTS.bold, fontWeight: '700', fontSize: 16 },
+  formGroup: { marginBottom: 16 },
+  label: { fontSize: 13, fontFamily: FONTS.bold, fontWeight: '700', color: '#334155', marginBottom: 6 },
+  input: {
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    minHeight: 46,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+    color: '#0F172A',
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+    fontSize: 14.5,
+  },
+  primaryBtn: {
+    backgroundColor: '#5C85D9',
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    minHeight: 48,
+  },
+  primaryBtnText: { color: '#FFFFFF', fontFamily: FONTS.bold, fontWeight: '700', fontSize: 15 },
+  disabledBtn: { backgroundColor: '#94A3B8', opacity: 0.65 },
 
-  accountCard: { marginBottom: 0, padding: 14, backgroundColor: '#ecfdf5', borderColor: '#a7f3d0' },
-  accountName: { fontSize: 15, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text },
-  accountMeta: { fontSize: 13, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray, marginTop: 4 },
-  accountMetaSmall: { fontSize: 12, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray, marginTop: 4 },
+  accountCard: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+  },
+  accountCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  accountMethodBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  accountMethodText: {
+    fontSize: 11,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
+  accountStatusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  accountStatusText: {
+    fontSize: 11,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+  },
+  accountName: { fontSize: 15, fontFamily: FONTS.bold, fontWeight: '700', color: '#0F172A' },
+  accountMeta: { fontSize: 12.5, fontFamily: FONTS.medium, fontWeight: '500', color: '#475569', marginTop: 3 },
+  accountMetaSmall: { fontSize: 11.5, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748B', marginTop: 2 },
+  
+  inlineWarningBox: {
+    flexDirection: 'row',
+    gap: 8,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 12,
+    padding: 11,
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  inlineWarningText: {
+    fontSize: 12,
+    fontFamily: FONTS.medium,
+    fontWeight: '500',
+    color: '#DC2626',
+    flex: 1,
+    lineHeight: 17,
+  },
+
+  verificationLockedBox: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 14,
+    padding: 13,
+    marginBottom: 10,
+  },
+  verificationLockedHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  verificationLockedTitle: {
+    fontSize: 13,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#DC2626',
+  },
+  verificationLockedDesc: {
+    fontSize: 12,
+    fontFamily: FONTS.regular,
+    color: '#991B1B',
+    lineHeight: 17,
+  },
+
+  inProgressBox: {
+    flexDirection: 'row',
+    gap: 8,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+    borderRadius: 14,
+    padding: 13,
+    marginBottom: 10,
+    alignItems: 'center',
+  },
+  inProgressTitle: {
+    fontSize: 13,
+    fontFamily: FONTS.bold,
+    fontWeight: '700',
+    color: '#2563EB',
+  },
+  inProgressDesc: {
+    fontSize: 12,
+    fontFamily: FONTS.regular,
+    color: '#1E40AF',
+    lineHeight: 17,
+    marginTop: 2,
+  },
+  netAmountText: {
+    fontSize: 12,
+    fontFamily: FONTS.medium,
+    color: '#059669',
+    marginTop: 6,
+  },
+
   warnText: { fontSize: 12, fontFamily: FONTS.medium, fontWeight: '500', color: '#b45309', backgroundColor: '#fffbeb', borderRadius: 10, padding: 10, marginTop: 8 },
 
-  filterBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: COLORS.surface, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
-  filterBtnText: { fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.primary },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: COLORS.surface },
-  chipActive: { backgroundColor: COLORS.primary },
-  chipText: { fontSize: 12, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray },
-  chipTextActive: { color: COLORS.white, fontFamily: FONTS.bold, fontWeight: '700' },
+  filterBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F8FAFC', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderColor: '#E2E8F0' },
+  filterBtnText: { fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: '#2563EB' },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 8 },
+  chip: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: 10, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0' },
+  chipActive: { backgroundColor: '#EEF3FB', borderColor: '#DBEAFE' },
+  chipText: { fontSize: 11.5, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748B' },
+  chipTextActive: { color: '#2563EB', fontFamily: FONTS.bold, fontWeight: '700' },
   activeFiltersRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   activeFiltersText: { fontSize: 11, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray },
   clearText: { fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.primary },
 
-  historyRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.surface },
-  txnIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  historyName: { fontSize: 14, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.text },
-  historyDate: { fontSize: 11, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray, marginTop: 2 },
+  historyRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F8FAFC' },
+  txnIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  historyName: { fontSize: 13.5, fontFamily: FONTS.bold, fontWeight: '700', color: '#0F172A' },
+  historyDate: { fontSize: 11, fontFamily: FONTS.medium, fontWeight: '500', color: '#64748B', marginTop: 2 },
   historyAmount: { fontSize: 14, fontFamily: FONTS.bold, fontWeight: '700', marginLeft: 8 },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, marginTop: 6 },
-  historyStatus: { fontSize: 9, fontFamily: FONTS.bold, fontWeight: '700', letterSpacing: 0.6 },
-  categoryBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: COLORS.surface },
-  categoryBadgeText: { fontSize: 9, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.gray, textTransform: 'uppercase' },
+  statusBadge: { paddingHorizontal: 8, paddingVertical: 2.5, borderRadius: 8, marginTop: 4 },
+  historyStatus: { fontSize: 9.5, fontFamily: FONTS.bold, fontWeight: '700', letterSpacing: 0.3 },
+  categoryBadge: { paddingHorizontal: 8, paddingVertical: 2.5, borderRadius: 8, backgroundColor: '#F1F5F9' },
+  categoryBadgeText: { fontSize: 9.5, fontFamily: FONTS.bold, fontWeight: '700', color: '#475569', textTransform: 'uppercase' },
 
-  paginationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.surface },
+  paginationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F8FAFC' },
   pageBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6, paddingVertical: 4 },
   pageBtnText: { fontSize: 11, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.primary },
   pageInfo: { fontSize: 10, fontFamily: FONTS.medium, fontWeight: '500', color: COLORS.gray },

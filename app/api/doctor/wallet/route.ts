@@ -86,6 +86,7 @@ export async function GET(request: NextRequest) {
                 SELECT
                     payout_method,
                     bank_details_verified,
+                    is_verified,
                     payout_upi_id,
                     bank_account_number,
                     bank_ifsc_code,
@@ -115,6 +116,7 @@ export async function GET(request: NextRequest) {
             payoutProfile: {
                 method: doctor?.payout_method ?? null,
                 verified: Boolean(doctor?.bank_details_verified),
+                isDoctorVerified: Boolean(doctor?.is_verified),
                 ready: Boolean(doctor?.payout_ready),
             },
         });
