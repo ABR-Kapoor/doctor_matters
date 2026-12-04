@@ -8,6 +8,7 @@ import { ClerkProvider, useAuth } from '@clerk/expo';
 import { Slot, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, Image, StatusBar, Text, View, AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -57,8 +58,8 @@ const tokenCache = {
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-SplashScreen.setOptions({ duration: 200, fade: true });
-SplashScreen.preventAutoHideAsync().catch(() => {});
+SystemUI.setBackgroundColorAsync(COLORS.primary).catch(() => {});
+SplashScreen.setOptions({ duration: 0, fade: false });
 
 function BrandedLaunchScreen() {
   return (
@@ -149,10 +150,9 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [fontsLoaded, fontError]);
+    SystemUI.setBackgroundColorAsync(COLORS.primary).catch(() => {});
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
 
   if (!fontsLoaded && !fontError) {
     return <BrandedLaunchScreen />;
