@@ -41,10 +41,10 @@ export default function RootLayout({
           variables: { 
             colorPrimary: '#2563eb',
             colorBackground: '#ffffff',
-            colorText: '#1e3a8a',
-            colorInputBackground: '#ffffff',
-            colorInputText: '#1e3a8a',
-            colorTextOnPrimaryBackground: '#ffffff',
+            colorForeground: '#1e3a8a',
+            colorInput: '#ffffff',
+            colorInputForeground: '#1e3a8a',
+            colorPrimaryForeground: '#ffffff',
             borderRadius: '1rem',
             fontFamily: "'DM Sans', sans-serif"
           },
