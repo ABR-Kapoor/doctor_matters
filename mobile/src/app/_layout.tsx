@@ -2,14 +2,15 @@ import '@/lib/cryptoPolyfill';
 import { configureDoseNotifications, subscribeToDoseNotificationTaps } from '@/lib/doseNotifications';
 import { registerPushNotifications, subscribeToPushTokenChanges } from '@/lib/pushNotifications';
 import { toMobileNotificationHref } from '@/lib/notificationRoute';
-import { useFonts, DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
+import { useFonts, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display';
-import { ClerkProvider, ClerkLoaded, useAuth } from '@clerk/expo';
+import { ClerkProvider, useAuth } from '@clerk/expo';
 import { Slot, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Platform, StatusBar, Text, View, AppState } from 'react-native';
+import { ActivityIndicator, StatusBar, Text, View, AppState } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,6 +18,7 @@ import { LanguageProvider } from '@/lib/LanguageContext';
 import { NotificationProvider } from '@/lib/NotificationContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CallProvider } from '@/components/CallProvider';
+import { COLORS } from '@/constants/theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -91,6 +93,14 @@ function RootLayoutNav() {
   }, [router]);
 
   useEffect(() => {
+    try {
+      StatusBar.setBarStyle('light-content', true);
+    } catch {
+      // ignore if native status bar is unavailable
+    }
+  }, [segments]);
+
+  useEffect(() => {
     if (!isLoaded) return;
     const seg = segments[0];
     const inDashboard = seg === '(dashboard)';
@@ -109,8 +119,8 @@ function RootLayoutNav() {
 
   if (!isLoaded) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f6f7f3' }}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F2F1F0' }}>
+        <ActivityIndicator size="large" color="#5C85D9" />
       </View>
     );
   }
@@ -119,14 +129,21 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     DMSans_400Regular,
     DMSans_500Medium,
+    DMSans_600SemiBold,
     DMSans_700Bold,
     DMSerifDisplay_400Regular,
   });
 
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#f6f7f3' }} />;
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F2F1F0' }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
 
   if (!publishableKey) {
     // Clerk publishable key is missing — this happens when the app is built
@@ -136,12 +153,12 @@ export default function RootLayout() {
     // and crash with an opaque "useAuth can only be used within ClerkProvider" error.
     return (
       <SafeAreaProvider>
-        <StatusBar barStyle="dark-content" />
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f6f7f3', padding: 32 }}>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: '#0F172A', marginBottom: 8, textAlign: 'center' }}>
+        <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F2F1F0', padding: 32 }}>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: '#030315', marginBottom: 8, textAlign: 'center' }}>
             Configuration Error
           </Text>
-          <Text style={{ fontSize: 14, color: '#64748B', textAlign: 'center', lineHeight: 20 }}>
+          <Text style={{ fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20 }}>
             Missing Clerk publishable key (EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY).{'\n\n'}
             Add this key to your EAS build secrets and rebuild the app.
           </Text>
@@ -151,12 +168,12 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-            <ClerkLoaded>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+        <ErrorBoundary>
+          <QueryClientProvider client={queryClient}>
+            <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
               <NotificationProvider>
                 <LanguageProvider>
                   <CallProvider>
@@ -164,11 +181,11 @@ export default function RootLayout() {
                   </CallProvider>
                 </LanguageProvider>
               </NotificationProvider>
-            </ClerkLoaded>
-          </ClerkProvider>
-        </QueryClientProvider>
-        <Toast topOffset={50} />
-      </ErrorBoundary>
-    </SafeAreaProvider>
+            </ClerkProvider>
+          </QueryClientProvider>
+          <Toast topOffset={50} />
+        </ErrorBoundary>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

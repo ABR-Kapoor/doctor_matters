@@ -109,18 +109,23 @@ export async function POST(
       `;
 
       // Notify the patient that doctor requested a mode change
+      const requestEventKey = `mode_request:${aid}:${targetMode}:${Date.now()}`;
       void notifyOnce({
-        recipientUid: appointment.patient_uid,
-        eventKey: `mode_request:${aid}:${targetMode}:${Date.now()}`,
-        channel: PATIENT_PUSH_CHANNEL,
+        uid: appointment.patient_uid,
+        eventKey: requestEventKey,
+        type: 'general',
+        actionUrl: NOTIFICATION_URLS.chat(aid),
         title: 'Consultation Mode Change Request',
         body: `Dr. ${appointment.doctor_name} requested to switch your consultation to ${targetModeDisplay}. Please open chat to confirm.`,
-        data: {
-          url: NOTIFICATION_URLS.appointmentChat(aid),
+        metadata: {
+          event_key: requestEventKey,
           aid,
+          appointment_id: aid,
           type: 'mode_change_request',
           targetMode,
         },
+        push: true,
+        pushChannelId: PATIENT_PUSH_CHANNEL,
       }).catch((err) => console.warn('[mode route] failed to notify patient:', err));
 
       return NextResponse.json({
@@ -157,18 +162,23 @@ export async function POST(
       `;
 
       // Notify doctor that patient confirmed mode change
+      const confirmedEventKey = `mode_confirmed:${aid}:${targetMode}:${Date.now()}`;
       void notifyOnce({
-        recipientUid: appointment.doctor_uid,
-        eventKey: `mode_confirmed:${aid}:${targetMode}:${Date.now()}`,
-        channel: DOCTOR_PUSH_CHANNEL,
+        uid: appointment.doctor_uid,
+        eventKey: confirmedEventKey,
+        type: 'general',
+        actionUrl: NOTIFICATION_URLS.doctorChat(aid),
         title: 'Consultation Mode Confirmed',
         body: `${appointment.patient_name} confirmed consultation mode: ${targetModeDisplay}.`,
-        data: {
-          url: NOTIFICATION_URLS.appointmentChat(aid),
+        metadata: {
+          event_key: confirmedEventKey,
           aid,
+          appointment_id: aid,
           type: 'mode_change_confirmed',
           newMode: targetMode,
         },
+        push: true,
+        pushChannelId: DOCTOR_PUSH_CHANNEL,
       }).catch((err) => console.warn('[mode route] failed to notify doctor:', err));
 
       return NextResponse.json({

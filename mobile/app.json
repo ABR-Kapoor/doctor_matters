@@ -11,8 +11,13 @@
       "barStyle": "light-content",
       "backgroundColor": "#5C85D9"
     },
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#5C85D9",
+      "translucent": false
+    },
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/app-icon-square.png",
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera for video consultations.",
         "NSMicrophoneUsageDescription": "This app uses the microphone for video consultations.",
@@ -24,8 +29,8 @@
     "android": {
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/app-icon.png",
+        "backgroundColor": "#03BE63",
+        "foregroundImage": "./assets/images/app-icon-foreground.png",
         "monochromeImage": "./assets/images/notification-icon.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -54,7 +59,7 @@
     },
     "notification": {
       "icon": "./assets/images/notification-icon.png",
-      "color": "#208AEF"
+      "color": "#03BE63"
     },
     "web": {
       "output": "static",
@@ -67,6 +72,12 @@
           "root": "./src/app"
         }
       ],
+      [
+        "expo-status-bar",
+        {
+          "style": "light"
+        }
+      ],
       "expo-audio",
       "./plugins/withCleartextTraffic",
       "expo-dev-client",
@@ -74,7 +85,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#208AEF",
+          "color": "#03BE63",
           "defaultChannel": "doctor-updates-v2"
         }
       ],
