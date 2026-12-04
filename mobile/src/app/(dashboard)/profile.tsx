@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Modal, Linking , RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Camera, ChevronRight, X, LogOut, CheckCircle2, Globe, Check, MapPin, Search, Trash2 } from 'lucide-react-native';
-import { useRouter, Tabs } from 'expo-router';
-import { HeaderTitle } from '@/components/HeaderOptions';
+import { useRouter } from 'expo-router';
 import { useAuth } from '@clerk/expo';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
@@ -14,7 +13,6 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth';
 import { registerPushNotifications } from '@/lib/pushNotifications';
 import { 
   useDoctorProfile, 
-  useDoctorClinics, 
   useDoctorFinance, 
   useDoctorIdentity 
 } from '@/hooks/queries/doctorQueries';
@@ -24,8 +22,8 @@ import {
   useRequestVerification 
 } from '@/hooks/mutations/doctorMutations';
 import { useNotification, globalShowToast } from '@/lib/NotificationContext';
-const Toast = { show: (opts: any) => { globalShowToast && globalShowToast(opts.text1, opts.text2, opts.type || 'info'); } };
 import { COLORS as THEME_COLORS } from '@/constants/theme';
+const Toast = { show: (opts: any) => { globalShowToast && globalShowToast(opts.text1, opts.text2, opts.type || 'info'); } };
 
 const COLORS = {
   ...THEME_COLORS,
@@ -269,8 +267,8 @@ export default function DoctorProfileScreen() {
         else if (dbName.startsWith(p)) { currentPrefix = p; dbName = dbName.slice(p.length).trim(); break; }
       }
 
-      setFormData({
-        ...formData,
+      setFormData(prev => ({
+        ...prev,
         prefix: currentPrefix, name: dbName, phone: profile.user.phone, email: profile.user.email,
         specialization: profile.doctor.specialization || [],
         qualification: profile.doctor.qualification || '',
@@ -284,7 +282,7 @@ export default function DoctorProfileScreen() {
         address_line2: profile.doctor.address_line2 || '',
         city: profile.doctor.city || '', state: profile.doctor.state || '', postal_code: profile.doctor.postal_code || '',
         profile_image_url: profile.user.profile_image_url || '',
-      });
+      }));
 
       const location = profile.doctor.clinicLocation ?? parseClinicGeo(profile.doctor.address_line2);
       addressLine1Ref.current = profile.doctor.address_line1 || '';
@@ -489,7 +487,7 @@ export default function DoctorProfileScreen() {
         const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
         setFormData(prev => ({ ...prev, profile_image_url: base64Image }));
       }
-    } catch (err) {
+    } catch {
       showAlert('Error', 'Failed to pick image from your device.');
     }
   };
@@ -512,8 +510,8 @@ export default function DoctorProfileScreen() {
                   setRefreshing(false);
                 }
               }} 
-              colors={['#048256']} 
-              tintColor={'#048256'} 
+              colors={[COLORS.primary]} 
+              tintColor={COLORS.primary} 
             />
           }>
           
@@ -837,7 +835,7 @@ export default function DoctorProfileScreen() {
                   </View>
                 </View>
               ) : (
-                <Text style={styles.geoNoLocation}><TranslatedText>No clinic location set. Patients won't see a directions button.</TranslatedText></Text>
+                <Text style={styles.geoNoLocation}><TranslatedText>No clinic location set. Patients won&apos;t see a directions button.</TranslatedText></Text>
               )}
             </View>
           </View>
@@ -1012,12 +1010,12 @@ export default function DoctorProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFC',
+    backgroundColor: COLORS.background,
   },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background },
   scrollContent: { paddingBottom: 160 },
   
-  profileHeaderBg: { position: 'absolute', top: 0, left: 0, right: 0, height: 80, backgroundColor: '#A0C4FF', borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  profileHeaderBg: { position: 'absolute', top: 0, left: 0, right: 0, height: 80, backgroundColor: COLORS.secondary, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   avatarSection: { alignItems: 'center', paddingTop: 16, paddingBottom: 24, position: 'relative' },
   avatarContainer: { position: 'relative', width: 96, height: 96, borderRadius: 48, backgroundColor: COLORS.white, },
   avatarImage: { width: '100%', height: '100%', borderRadius: 48 },
@@ -1026,7 +1024,7 @@ const styles = StyleSheet.create({
   userName: { fontSize: 24, color: COLORS.text, fontFamily: FONTS.bold, fontWeight: '700', marginTop: 12, marginBottom: 2 },
   userEmail: { fontSize: 14, color: COLORS.gray, fontFamily: FONTS.medium, fontWeight: '500' },
   verifiedBadge: { marginTop: 8, backgroundColor: COLORS.secondary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
-  verifiedText: { fontSize: 10, fontFamily: FONTS.bold, fontWeight: '700', color: '#166534', letterSpacing: 1 },
+  verifiedText: { fontSize: 10, fontFamily: FONTS.bold, fontWeight: '700', color: '#3B66C4', letterSpacing: 1 },
 
   groupHeader: { fontSize: 12, fontFamily: FONTS.bold, fontWeight: '700', color: COLORS.gray, marginLeft: 14, marginBottom: 4, marginTop: 12, letterSpacing: 1 },
   cardGroup: { backgroundColor: COLORS.white, marginHorizontal: 14, borderRadius: 12, overflow: 'hidden', marginBottom: 16 },

@@ -4,6 +4,7 @@
     "slug": "aurasutra-doctor",
     "version": "1.0.0",
     "orientation": "portrait",
+    "backgroundColor": "#5C85D9",
     "icon": "./assets/images/app-icon-square.png",
     "scheme": "aurasutradoctor",
     "userInterfaceStyle": "automatic",
@@ -11,8 +12,13 @@
       "barStyle": "light-content",
       "backgroundColor": "#5C85D9"
     },
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#5C85D9",
+      "translucent": false
+    },
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/app-icon-square.png",
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera for video consultations.",
         "NSMicrophoneUsageDescription": "This app uses the microphone for video consultations.",
@@ -22,10 +28,11 @@
       }
     },
     "android": {
+      "backgroundColor": "#5C85D9",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/app-icon.png",
+        "backgroundColor": "#03BE63",
+        "foregroundImage": "./assets/images/app-icon-foreground.png",
         "monochromeImage": "./assets/images/notification-icon.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -54,7 +61,7 @@
     },
     "notification": {
       "icon": "./assets/images/notification-icon.png",
-      "color": "#208AEF"
+      "color": "#03BE63"
     },
     "web": {
       "output": "static",
@@ -67,6 +74,12 @@
           "root": "./src/app"
         }
       ],
+      [
+        "expo-status-bar",
+        {
+          "style": "light"
+        }
+      ],
       "expo-audio",
       "./plugins/withCleartextTraffic",
       "expo-dev-client",
@@ -74,16 +87,16 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#208AEF",
+          "color": "#03BE63",
           "defaultChannel": "doctor-updates-v2"
         }
       ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f6f7f3",
-          "image": "./assets/images/splash-blank.png",
-          "imageWidth": 1,
+          "backgroundColor": "#5C85D9",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
           "resizeMode": "contain"
         }
       ],

@@ -498,7 +498,7 @@ export function useDoctorWallet(
             id: t.appointment_id || `tx-${idx}`,
             direction: 'credit' as const,
             category: 'consultation',
-            status: t.transfer_status === 'paid' ? 'completed' : 'pending',
+            status: t.transfer_status === 'success' || t.transfer_status === 'paid' ? 'completed' : 'pending',
             amount: Number(t.amount || 0),
             currency: 'INR',
             description: t.patient_name ? `Consultation with ${t.patient_name}` : 'Patient consultation',
@@ -542,6 +542,7 @@ export function useDoctorWallet(
       }
     },
     enabled: !!token && enabled,
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchInterval: 15_000,
   });
 }
