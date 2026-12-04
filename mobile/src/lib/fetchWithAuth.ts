@@ -69,10 +69,11 @@ export const API_BASE_URL = resolveApiBaseUrl();
  * backend's own database timeouts can exceed this on a cold pool, so the client
  * needs its own ceiling.
  */
-const DEFAULT_TIMEOUT_MS = 20000;
+const DEFAULT_TIMEOUT_MS = 45000;
 
 export interface FetchWithAuthOptions extends RequestInit {
   timeoutMs?: number;
+  logTimeout?: boolean;
 }
 
 export async function fetchWithAuth(
@@ -109,7 +110,7 @@ export async function fetchWithAuth(
     ...options.headers,
   };
 
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, signal: callerSignal, ...rest } = options;
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, logTimeout = true, signal: callerSignal, ...rest } = options;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -133,7 +134,7 @@ export async function fetchWithAuth(
         `The backend at ${API_BASE_URL || '(same origin)'} is not responding — it may be down or unreachable from this device.`
       );
       timedOut.name = 'TimeoutError';
-      console.error(`[fetchWithAuth] ${timedOut.message}`);
+      if (logTimeout) console.error(`[fetchWithAuth] ${timedOut.message}`);
       throw timedOut;
     }
     console.error(`Error fetching ${url}:`, error);
