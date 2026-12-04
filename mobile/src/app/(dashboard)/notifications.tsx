@@ -353,8 +353,8 @@ const styles = StyleSheet.create({
     borderColor: '#DCE7FA',
   },
   logoWatermark: {
-    width: 72,
-    height: 72,
+    width: 56,
+    height: 56,
   },
   notificationContent: { flex: 1, justifyContent: 'center', paddingRight: 10 },
   notificationTitle: {

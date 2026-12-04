@@ -9,7 +9,7 @@ import { Slot, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, StatusBar, Text, View, AppState } from 'react-native';
+import { ActivityIndicator, Image, StatusBar, Text, View, AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -57,7 +57,22 @@ const tokenCache = {
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-SplashScreen.setOptions({ duration: 0, fade: false });
+SplashScreen.setOptions({ duration: 200, fade: true });
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function BrandedLaunchScreen() {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.primary }}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+      <Image
+        source={require('../../assets/images/splash-icon.png')}
+        style={{ width: 160, height: 160, marginBottom: 20 }}
+        resizeMode="contain"
+      />
+      <ActivityIndicator size="large" color="#FFFFFF" />
+    </View>
+  );
+}
 
 function RootLayoutNav() {
   useEffect(() => {
@@ -118,11 +133,7 @@ function RootLayoutNav() {
   }, [isSignedIn, isLoaded, segments]);
 
   if (!isLoaded) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F2F1F0' }}>
-        <ActivityIndicator size="large" color="#5C85D9" />
-      </View>
-    );
+    return <BrandedLaunchScreen />;
   }
 
   return <Slot />;
@@ -137,12 +148,14 @@ export default function RootLayout() {
     DMSerifDisplay_400Regular,
   });
 
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [fontsLoaded, fontError]);
+
   if (!fontsLoaded && !fontError) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F2F1F0' }}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
-    );
+    return <BrandedLaunchScreen />;
   }
 
   if (!publishableKey) {
@@ -168,7 +181,7 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.primary }}>
       <SafeAreaProvider>
         <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
         <ErrorBoundary>
